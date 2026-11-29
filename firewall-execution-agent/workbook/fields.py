@@ -248,6 +248,8 @@ SPEC = {
             "Categories": ["categories", "category", "urlcategory"],
             "Description": ["description", "desc", "comment"],
             "Log Setting": ["logsetting", "logforwarding"],
+            "Log Start": ["logstart"],
+            "Log End": ["logend"],
             "Disabled": ["disabled", "disable"],
         },
     },

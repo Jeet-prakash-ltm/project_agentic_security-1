@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "Firewall Execution Agent - AI Workspace API",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "description": "Agent-facing API for read-only PAN-OS queries and job-based firewall changes. Every create, update or delete must resolve one unique managed firewall first. Use firewall_id/target_asset_id or firewall_name. firewall_host may be that unique name or id. Shared host IP is rejected. Never reuse a previous job target. Never send ALL. Missing target returns MISSING_FIREWALL plus inventory and the preserved pending write. Unknown name or id returns INVALID_FIREWALL. After a unique live firewall is selected, call PrepareFirewallJob. Prepare always returns status pending_approval and approval_status pending. Prepare does not approve, queue, or publish to Service Bus. Present the prepared job and wait for an explicit user decision. Only ApproveFirewallJob queues the job. RejectFirewallJob cancels with no PAN-OS change. The worker refuses any job that is not approved and queued."
   },
   "servers": [
@@ -809,6 +809,141 @@
     }
   },
   "paths": {
+    "/api/findings/remediation": {
+      "get": {
+        "operationId": "ListFindingsRemediation",
+        "summary": "List audit findings with remediation feasibility (read-only)",
+        "description": "Returns the 32 findings from the firewall audit with domain, check, remediation guidance, feasibility (automatable, partial, operational), method (structured, raw_xpath, guided, external), required inputs, and whether a preflight payload builder exists. Performs no firewall writes.",
+        "responses": {
+          "200": {
+            "description": "Finding catalog.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "example": 32
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/findings/preflight": {
+      "post": {
+        "operationId": "PreflightFindingRemediation",
+        "summary": "Build and validate a finding payload without creating a job",
+        "description": "Builds the exact payload for a plan-ready finding and runs the same validation and dependency planning as the write path, stopping before a job row is created. Nothing is written or queued. Inspect job_request and, after explicit user approval, submit its body to POST /api/firewall/jobs. params may include firewall_id, firewall_name, target_asset_id, device_group, or conversation_id; those are copied into the job request body. If no firewall target is supplied, target_required is true.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "finding_id"
+                ],
+                "properties": {
+                  "finding_id": {
+                    "type": "string",
+                    "example": "PA-58"
+                  },
+                  "params": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "example": {
+                      "primary": "10.0.0.10",
+                      "secondary": "10.0.0.11",
+                      "firewall_id": "2"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only preflight plan and the job request that would be submitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "finding": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "target_required": {
+                      "type": "boolean"
+                    },
+                    "job_request": {
+                      "type": "object",
+                      "properties": {
+                        "method": {
+                          "type": "string",
+                          "example": "POST"
+                        },
+                        "path": {
+                          "type": "string",
+                          "example": "/api/firewall/jobs"
+                        },
+                        "body": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    },
+                    "execution_plan": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "approval": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or missing parameters, or the payload failed plan validation."
+          },
+          "404": {
+            "description": "Unknown finding_id."
+          },
+          "422": {
+            "description": "Finding has no single-payload remediation; use the returned guided/external guidance."
+          }
+        }
+      }
+    },
     "/api/firewall/inventory": {
       "get": {
         "operationId": "ListManagedFirewalls",

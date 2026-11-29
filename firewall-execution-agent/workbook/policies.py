@@ -39,8 +39,6 @@ def apply_security_rules(client, row):
     categories = common.split_members(row.get("Categories")) or ["any"]
     description = common.to_text(row.get("Description"))
     log_setting = common.to_text(row.get("Log Setting"))
-    log_start = common.to_text(row.get("Log Start")).lower() in ("1", "yes", "true", "on")
-    log_end = common.to_text(row.get("Log End")).lower() in ("1", "yes", "true", "on")
     disabled = common.to_text(row.get("Disabled")).lower() in ("1", "yes", "true", "on")
 
     inner = (
@@ -57,10 +55,6 @@ def apply_security_rules(client, row):
         inner += "<description>{0}</description>".format(common.xml_escape(description))
     if log_setting:
         inner += "<log-setting>{0}</log-setting>".format(common.xml_escape(log_setting))
-    if log_start:
-        inner += "<log-start>yes</log-start>"
-    if log_end:
-        inner += "<log-end>yes</log-end>"
     inner += "<action>{0}</action>".format(common.xml_escape(rule_action))
     inner += "<disabled>{0}</disabled>".format("yes" if disabled else "no")
     element = common.entry_xml(name, inner)

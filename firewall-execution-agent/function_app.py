@@ -132,46 +132,6 @@ def panos_categories(req: func.HttpRequest):
     })
 
 
-@app.route(route="findings/remediation", methods=["GET"])
-def findings_remediation(req):
-    """Read-only catalog of audit findings and their remediation feasibility."""
-    from services.findings_remediation import catalog
-
-    findings = catalog()
-    return success({"findings": findings, "count": len(findings)})
-
-
-@app.route(route="findings/preflight", methods=["POST"])
-def findings_preflight(req):
-    """Build and validate a finding payload without creating or queueing a job."""
-    from services.findings_remediation import (
-        FindingError,
-        FindingNotFound,
-        FindingNotPlannable,
-        preflight,
-    )
-
-    body = get_body(req)
-    params = body.get("params")
-    if params is None:
-        params = body.get("parameters")
-    if params is None:
-        params = {}
-    try:
-        result = preflight(
-            body.get("finding_id") or body.get("finding"), params
-        )
-        return success(result)
-    except FindingNotFound as ex:
-        return error(str(ex), 404)
-    except FindingNotPlannable as ex:
-        return error(str(ex), 422, extra={"finding": ex.finding})
-    except FindingError as ex:
-        return error(str(ex), 400)
-    except Exception as ex:
-        return fail(ex)
-
-
 @app.route(route="panos/test_connection")
 def test_connection(req):
     try:

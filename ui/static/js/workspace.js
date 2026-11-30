@@ -81,54 +81,128 @@
 
     var NETSEC_SUGGESTIONS = [];
 
-    // Prompt library — curated starting prompts grouped by specialist.
+    // Prompt library — curated starting prompts grouped by workflow.
     // Prompts are sent to the currently selected agent so Maestro's
     // specialist routing is exercised exactly as a user would type them.
     var PROMPT_LIBRARY = [
         {
-            id: "zero-trust-a2a",
-            label: "Zero-trust-a2a",
+            id: "firewall-audit",
+            label: "Firewall Audit",
             prompts: [
-                "Run a new Zero Trust assessment.",
-                "Assess the Identity pillar.",
-                "Check the Network pillar now.",
-                "Run a complete Zero Trust assessment.",
-                "Reassess Identity after our changes.",
-                "Show findings from the Zero Trust assessment I just ran.",
-                "Check the status of my current Zero Trust assessment.",
-                "Show evidence from the current assessment.",
-                "Show collection issues from the assessment.",
-                "Generate the current Zero Trust report."
+                {
+                    text: "Run a firewall audit.",
+                    info: "Starts a full PAN-OS firewall audit on the selected live firewall and returns findings by control domain."
+                },
+                {
+                    text: "Start a firewall compliance assessment.",
+                    info: "Runs the compliance baseline across policy, security services, administration, and platform controls."
+                },
+                {
+                    text: "Run a full firewall assessment.",
+                    info: "Executes every assessment section, including health, HA, routing, VPN, logging, zone protection, and backup."
+                },
+                {
+                    text: "Audit the firewall for risky rules.",
+                    info: "Focuses the audit on overly permissive, shadowed, unused, or logging-deficient security rules."
+                },
+                {
+                    text: "Check firewall security compliance.",
+                    info: "Compares the selected firewall with the compliance baseline and reports each control status."
+                },
+                {
+                    text: "Show findings from the firewall audit I just ran.",
+                    info: "Opens the findings from the most recent firewall audit in this conversation."
+                },
+                {
+                    text: "Show critical findings from the current audit.",
+                    info: "Filters the current audit to critical-risk findings that need immediate action."
+                },
+                {
+                    text: "Generate an executive summary for this audit.",
+                    info: "Creates a concise leadership summary of the current audit, top risks, and recommended actions."
+                },
+                {
+                    text: "Generate the current firewall assessment report.",
+                    info: "Builds the downloadable assessment report for the current audit results."
+                },
+                {
+                    text: "Show the latest stored firewall audit.",
+                    info: "Retrieves the newest saved firewall audit from Heimdrix history."
+                },
+                {
+                    text: "Show historical firewall findings.",
+                    info: "Lists firewall findings stored across previous audits so repeat issues can be tracked."
+                },
+                {
+                    text: "Show managed firewall inventory.",
+                    info: "Lists managed firewall targets with identity, address, and live status for selection."
+                },
+                {
+                    text: "Show previous firewall assessments.",
+                    info: "Lists earlier saved firewall assessments with dates and status for comparison."
+                }
             ]
         },
         {
-            id: "firewall-audit-agent-tool",
-            label: "Firewall-Audit-Agent-Tool",
+            id: "cloud-zero-trust",
+            label: "Cloud Zero Trust",
             prompts: [
-                "Run a firewall audit.",
-                "Start a firewall compliance assessment.",
-                "Run a full firewall assessment.",
-                "Audit the firewall for risky rules.",
-                "Check firewall security compliance.",
-                "Show findings from the firewall audit I just ran.",
-                "Show critical findings from the current audit.",
-                "Explain finding PA-24.",
-                "Generate an executive summary for this audit.",
-                "Generate the current firewall assessment report."
-            ]
-        },
-        {
-            id: "heimdrix-a2a",
-            label: "Heimdrix-a2a",
-            prompts: [
-                "Show the latest stored Zero Trust assessment.",
-                "Show Identity findings from the latest stored assessment.",
-                "Show the previous Zero Trust assessment.",
-                "Compare the last two Zero Trust assessments.",
-                "Show the latest stored firewall audit.",
-                "Show historical firewall findings.",
-                "Show managed firewall inventory.",
-                "Show previous firewall assessments."
+                {
+                    text: "Run a new Zero Trust assessment.",
+                    info: "Starts a fresh Zero Trust assessment against the selected cloud environment."
+                },
+                {
+                    text: "Assess the Identity pillar.",
+                    info: "Evaluates identity controls such as MFA, privileged access, and identity governance."
+                },
+                {
+                    text: "Check the Network pillar now.",
+                    info: "Evaluates network segmentation, exposure, and traffic-control maturity for Zero Trust."
+                },
+                {
+                    text: "Run a complete Zero Trust assessment.",
+                    info: "Runs all Zero Trust pillars and returns the consolidated maturity score and findings."
+                },
+                {
+                    text: "Reassess Identity after our changes.",
+                    info: "Re-runs the Identity pillar to confirm that recent remediation improved the score."
+                },
+                {
+                    text: "Show findings from the Zero Trust assessment I just ran.",
+                    info: "Opens the findings from the most recent Zero Trust assessment in this conversation."
+                },
+                {
+                    text: "Check the status of my current Zero Trust assessment.",
+                    info: "Shows whether the running assessment is queued, collecting evidence, or complete."
+                },
+                {
+                    text: "Show evidence from the current assessment.",
+                    info: "Displays the collected evidence behind each current Zero Trust finding."
+                },
+                {
+                    text: "Show collection issues from the assessment.",
+                    info: "Lists evidence-collection gaps that could limit the assessment's confidence."
+                },
+                {
+                    text: "Generate the current Zero Trust report.",
+                    info: "Builds the downloadable Zero Trust report for the current assessment."
+                },
+                {
+                    text: "Show the latest stored Zero Trust assessment.",
+                    info: "Retrieves the newest saved Zero Trust assessment from Heimdrix history."
+                },
+                {
+                    text: "Show Identity findings from the latest stored assessment.",
+                    info: "Opens Identity-pillar findings from the latest saved Zero Trust assessment."
+                },
+                {
+                    text: "Show the previous Zero Trust assessment.",
+                    info: "Retrieves the assessment before the latest one for comparison."
+                },
+                {
+                    text: "Compare the last two Zero Trust assessments.",
+                    info: "Shows score and finding changes between the two most recent saved assessments."
+                }
             ]
         }
     ];
@@ -2483,6 +2557,7 @@
     var promptDrawerCategory = PROMPT_LIBRARY[0].id;
 
     var PROMPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>';
+    var PROMPT_INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
     function categoryById(id) {
         for (var i = 0; i < PROMPT_LIBRARY.length; i++) {
@@ -2515,15 +2590,52 @@
         var cat = categoryById(promptDrawerCategory);
         promptDrawerPrompts.innerHTML = "";
 
-        cat.prompts.forEach(function (prompt) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "ws-drawer-prompt";
-            btn.innerHTML = PROMPT_ICON + "<span>" + escapeHtml(prompt) + "</span>";
-            btn.addEventListener("click", function () {
-                launchDrawerPrompt(prompt);
+        cat.prompts.forEach(function (prompt, index) {
+            var text = typeof prompt === "string" ? prompt : prompt.text;
+            var info = typeof prompt === "string" ? "" : (prompt.info || "");
+            var helpId = "promptHelp-" + cat.id + "-" + index;
+
+            var item = document.createElement("div");
+            item.className = "ws-drawer-prompt-item";
+
+            var row = document.createElement("div");
+            row.className = "ws-drawer-prompt";
+
+            var send = document.createElement("button");
+            send.type = "button";
+            send.className = "ws-drawer-prompt-send";
+            send.innerHTML = PROMPT_ICON + "<span>" + escapeHtml(text) + "</span>";
+            send.addEventListener("click", function () {
+                launchDrawerPrompt(text);
             });
-            promptDrawerPrompts.appendChild(btn);
+
+            var infoBtn = document.createElement("button");
+            infoBtn.type = "button";
+            infoBtn.className = "ws-drawer-prompt-info";
+            infoBtn.title = "About this prompt";
+            infoBtn.setAttribute("aria-label", "About this prompt");
+            infoBtn.setAttribute("aria-expanded", "false");
+            infoBtn.setAttribute("aria-controls", helpId);
+            infoBtn.innerHTML = PROMPT_INFO_ICON;
+
+            var help = document.createElement("div");
+            help.className = "ws-drawer-prompt-help";
+            help.id = helpId;
+            help.hidden = true;
+            help.textContent = info || "Sends this starting prompt to the currently selected agent.";
+
+            infoBtn.addEventListener("click", function () {
+                var open = help.hidden;
+                help.hidden = !open;
+                infoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                item.classList.toggle("is-help-open", open);
+            });
+
+            row.appendChild(send);
+            row.appendChild(infoBtn);
+            item.appendChild(row);
+            item.appendChild(help);
+            promptDrawerPrompts.appendChild(item);
         });
     }
 

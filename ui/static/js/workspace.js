@@ -90,48 +90,44 @@
             label: "Firewall Audit",
             prompts: [
                 {
-                    text: "Start a firewall audit assessment.",
-                    info: "Starts a current firewall audit assessment to evaluate security controls and return findings."
+                    text: "Run a new firewall audit assessment.",
+                    info: "Starts a new live firewall security assessment. Checks supported security controls and generates current findings and evidence."
                 },
                 {
-                    text: "Audit the firewall for risky rules.",
-                    info: "Examines the current firewall policy for risky, overly permissive, or insecure security-rule conditions."
+                    text: "Audit the firewall for risky and insecure security rules.",
+                    info: "Reviews the firewall for risky policy conditions and security-rule weaknesses. Returns relevant findings and supporting evidence."
                 },
                 {
-                    text: "Check firewall security compliance.",
-                    info: "Runs a current assessment to identify firewall controls that pass or fail the configured security checks."
+                    text: "Show all findings from the firewall audit I just ran.",
+                    info: "Retrieves findings from the active/recent firewall audit. Continues the existing assessment instead of starting a new one."
                 },
                 {
-                    text: "Show findings from the firewall audit I just ran.",
-                    info: "Retrieves findings from the active/recent audit workflow instead of starting another assessment."
+                    text: "Show critical findings from the current firewall audit.",
+                    info: "Filters the current assessment results to critical findings. Shows the highest-priority issues requiring attention."
                 },
                 {
-                    text: "Show critical findings from the current audit.",
-                    info: "Shows only critical-severity findings from the active firewall assessment."
+                    text: "Generate an executive summary of the current firewall audit.",
+                    info: "Summarizes the current assessment for management. Highlights overall security posture, major risks, and important findings."
                 },
                 {
-                    text: "Generate an executive summary for this audit.",
-                    info: "Produces a management-level summary of the active audit, highlighting major risks, findings, and overall results."
+                    text: "Generate the detailed report for the current firewall assessment.",
+                    info: "Generates the detailed report for the active assessment. Includes assessment results, findings, evidence, and recommendations."
                 },
                 {
-                    text: "Generate the current firewall assessment report.",
-                    info: "Generates the detailed report for the current active firewall assessment."
+                    text: "Show the results of the latest stored firewall audit assessment.",
+                    info: "Retrieves the most recent persisted firewall assessment. Shows stored assessment status, score, risk level, and finding summary."
                 },
                 {
-                    text: "Show the last firewall stored audit assessment.",
-                    info: "Retrieves the most recently persisted firewall assessment from HeimDRIX rather than running a new audit."
+                    text: "Show historical firewall findings from stored completed assessments.",
+                    info: "Retrieves findings from previously completed firewall assessments. Useful for reviewing recurring and historical security issues."
                 },
                 {
-                    text: "Show historical firewall findings.",
-                    info: "Retrieves previously stored firewall findings for historical review and comparison."
+                    text: "Show all managed firewalls in the HeimDRIX inventory with their status.",
+                    info: "Lists all firewalls stored in HeimDRIX inventory. Shows available device details and latest stored/status information."
                 },
                 {
-                    text: "Show managed firewall inventory.",
-                    info: "Retrieves the firewalls registered and stored in the HeimDRIX managed-firewall inventory."
-                },
-                {
-                    text: "Show previous firewall assessments.",
-                    info: "Retrieves previously completed and stored firewall assessment records."
+                    text: "Show previous stored firewall assessments, newest first.",
+                    info: "Lists earlier persisted firewall assessments ordered from newest to oldest. Shows assessment history without starting a new audit."
                 }
             ]
         },

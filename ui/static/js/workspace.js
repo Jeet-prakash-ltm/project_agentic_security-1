@@ -2603,6 +2603,19 @@
                 event.preventDefault();
                 event.stopPropagation();
                 var open = help.hidden;
+                if (open) {
+                    Array.prototype.forEach.call(
+                        promptDrawerPrompts.querySelectorAll(".ws-drawer-prompt-item.is-help-open"),
+                        function (other) {
+                            if (other === item) return;
+                            other.classList.remove("is-help-open");
+                            var otherHelp = other.querySelector(".ws-drawer-prompt-help");
+                            var otherBtn = other.querySelector(".ws-drawer-prompt-info");
+                            if (otherHelp) otherHelp.hidden = true;
+                            if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+                        }
+                    );
+                }
                 help.hidden = !open;
                 infoBtn.setAttribute("aria-expanded", open ? "true" : "false");
                 item.classList.toggle("is-help-open", open);

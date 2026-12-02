@@ -90,56 +90,48 @@
             label: "Firewall Audit",
             prompts: [
                 {
-                    text: "Run a firewall audit.",
-                    info: "Starts a full PAN-OS firewall audit on the selected live firewall and returns findings by control domain."
-                },
-                {
-                    text: "Start a firewall compliance assessment.",
-                    info: "Runs the compliance baseline across policy, security services, administration, and platform controls."
-                },
-                {
-                    text: "Run a full firewall assessment.",
-                    info: "Executes every assessment section, including health, HA, routing, VPN, logging, zone protection, and backup."
+                    text: "Start a firewall audit assessment.",
+                    info: "Starts a current firewall audit assessment to evaluate security controls and return findings."
                 },
                 {
                     text: "Audit the firewall for risky rules.",
-                    info: "Focuses the audit on overly permissive, shadowed, unused, or logging-deficient security rules."
+                    info: "Examines the current firewall policy for risky, overly permissive, or insecure security-rule conditions."
                 },
                 {
                     text: "Check firewall security compliance.",
-                    info: "Compares the selected firewall with the compliance baseline and reports each control status."
+                    info: "Runs a current assessment to identify firewall controls that pass or fail the configured security checks."
                 },
                 {
                     text: "Show findings from the firewall audit I just ran.",
-                    info: "Opens the findings from the most recent firewall audit in this conversation."
+                    info: "Retrieves findings from the active/recent audit workflow instead of starting another assessment."
                 },
                 {
                     text: "Show critical findings from the current audit.",
-                    info: "Filters the current audit to critical-risk findings that need immediate action."
+                    info: "Shows only critical-severity findings from the active firewall assessment."
                 },
                 {
                     text: "Generate an executive summary for this audit.",
-                    info: "Creates a concise leadership summary of the current audit, top risks, and recommended actions."
+                    info: "Produces a management-level summary of the active audit, highlighting major risks, findings, and overall results."
                 },
                 {
                     text: "Generate the current firewall assessment report.",
-                    info: "Builds the downloadable assessment report for the current audit results."
+                    info: "Generates the detailed report for the current active firewall assessment."
                 },
                 {
                     text: "Show the latest stored firewall audit.",
-                    info: "Retrieves the newest saved firewall audit from Heimdrix history."
+                    info: "Retrieves the most recently persisted firewall assessment from HeimDRIX rather than running a new audit."
                 },
                 {
                     text: "Show historical firewall findings.",
-                    info: "Lists firewall findings stored across previous audits so repeat issues can be tracked."
+                    info: "Retrieves previously stored firewall findings for historical review and comparison."
                 },
                 {
                     text: "Show managed firewall inventory.",
-                    info: "Lists managed firewall targets with identity, address, and live status for selection."
+                    info: "Retrieves the firewalls registered and stored in the HeimDRIX managed-firewall inventory."
                 },
                 {
                     text: "Show previous firewall assessments.",
-                    info: "Lists earlier saved firewall assessments with dates and status for comparison."
+                    info: "Retrieves previously completed and stored firewall assessment records."
                 }
             ]
         },

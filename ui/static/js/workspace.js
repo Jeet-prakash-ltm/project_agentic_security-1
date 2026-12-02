@@ -160,28 +160,12 @@
                     info: "Evaluates network segmentation, exposure, and traffic-control maturity for Zero Trust."
                 },
                 {
-                    text: "Run a complete Zero Trust assessment.",
-                    info: "Runs all Zero Trust pillars and returns the consolidated maturity score and findings."
-                },
-                {
-                    text: "Reassess Identity after our changes.",
-                    info: "Re-runs the Identity pillar to confirm that recent remediation improved the score."
-                },
-                {
                     text: "Show findings from the Zero Trust assessment I just ran.",
                     info: "Opens the findings from the most recent Zero Trust assessment in this conversation."
                 },
                 {
                     text: "Check the status of my current Zero Trust assessment.",
                     info: "Shows whether the running assessment is queued, collecting evidence, or complete."
-                },
-                {
-                    text: "Show evidence from the current assessment.",
-                    info: "Displays the collected evidence behind each current Zero Trust finding."
-                },
-                {
-                    text: "Show collection issues from the assessment.",
-                    info: "Lists evidence-collection gaps that could limit the assessment's confidence."
                 },
                 {
                     text: "Generate the current Zero Trust report.",
@@ -2556,7 +2540,6 @@
     var promptDrawerPrompts = document.getElementById("promptDrawerPrompts");
     var promptDrawerCategory = PROMPT_LIBRARY[0].id;
 
-    var PROMPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>';
     var PROMPT_INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
     function categoryById(id) {
@@ -2604,7 +2587,7 @@
             var send = document.createElement("button");
             send.type = "button";
             send.className = "ws-drawer-prompt-send";
-            send.innerHTML = PROMPT_ICON + "<span>" + escapeHtml(text) + "</span>";
+            send.innerHTML = "<span class=\"ws-drawer-prompt-title\">" + escapeHtml(text) + "</span>";
             send.addEventListener("click", function () {
                 launchDrawerPrompt(text);
             });
@@ -2624,7 +2607,9 @@
             help.hidden = true;
             help.textContent = info || "Sends this starting prompt to the currently selected agent.";
 
-            infoBtn.addEventListener("click", function () {
+            infoBtn.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
                 var open = help.hidden;
                 help.hidden = !open;
                 infoBtn.setAttribute("aria-expanded", open ? "true" : "false");

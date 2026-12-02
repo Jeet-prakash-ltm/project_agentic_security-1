@@ -10,7 +10,10 @@
 
     var MASTER_ID = "master-orchestrator-agent";
     var FEAT_ID = "netsec-execution-agent";
-    var RETIRED = { "zero-trust-assessment-agent": true };
+    var RETIRED = {
+        "zero-trust-assessment-agent": true,
+        "incident-response-agent-cloud-security": true
+    };
 
     var grid = document.getElementById("sysAgentCards");
     var hero = document.getElementById("sysHero");
@@ -50,7 +53,7 @@
         "zero-trust-with-endpoint-agent":
             "Assesses Zero Trust posture with endpoint evidence across identity, devices, compliance and infrastructure, then returns findings and remediation guidance.",
         "cloud-security-agent":
-            "Reviews Azure cloud security posture, exposure and configuration issues, then returns guidance for operators.",
+            "Delivers cloud security operations, analyses incidents and returns containment and posture guidance for operators.",
         "heimdrix-data-agent":
             "Reads persisted Zero Trust and firewall assessment history from the HeimDRIX data store so operators can review and compare stored results."
     };
@@ -59,8 +62,9 @@
         "master-orchestrator-agent": { name: "Maestro AI", sub: "Master Orchestrator" },
         "heimdrix-data-agent": { name: "HeimDRIX Data" },
         "firewall-audit-agent": { name: "Firewall Audit Agent" },
-        "zero-trust-with-endpoint-agent": { name: "Zero Trust" },
-        "netsec-execution-agent": { name: "FEAT", sub: "Firewall Execution Agent" }
+        "zero-trust-with-endpoint-agent": { name: "Cloud Zero Trust Posture Agent" },
+        "netsec-execution-agent": { name: "Firewall Execution Agent" },
+        "cloud-security-agent": { name: "Cloud Security Ops Agent" }
     };
 
     var CATEGORY_LABEL = {
@@ -166,13 +170,13 @@
             return "HeimDRIX Data";
         }
         if (isZeroTrust(agent)) {
-            return "Zero Trust";
+            return "Cloud Zero Trust Posture Agent";
         }
         if (isAudit(agent)) {
             return "Firewall Audit Agent";
         }
         if (isFeat(agent)) {
-            return "FEAT";
+            return "Firewall Execution Agent";
         }
         if (META[id] && META[id].name) {
             return META[id].name;
@@ -182,9 +186,6 @@
 
     function displaySub(agent) {
         var id = idOf(agent);
-        if (isFeat(agent)) {
-            return "Firewall Execution Agent";
-        }
         if (META[id] && META[id].sub) {
             return META[id].sub;
         }
@@ -413,7 +414,17 @@
         document.getElementById("heroMeta").textContent =
             liveSpecialists + " of " + specialistsList.length + " specialists connected";
         hero.hidden = false;
-        document.getElementById("heroAction").onclick = function () {
+        hero.setAttribute("role", "button");
+        hero.setAttribute("tabindex", "0");
+        hero.setAttribute("aria-label", displayName(master) + " details");
+        hero.onclick = function () {
+            openDrawer(master);
+        };
+        hero.onkeydown = function (event) {
+            if (event.key !== "Enter" && event.key !== " ") {
+                return;
+            }
+            event.preventDefault();
             openDrawer(master);
         };
     }

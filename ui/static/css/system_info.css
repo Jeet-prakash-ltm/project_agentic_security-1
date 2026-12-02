@@ -169,6 +169,16 @@
         radial-gradient(520px 140px at 104% -40%, rgba(255, 94, 79, 0.18), transparent 62%),
         var(--glass-soft);
     box-shadow: var(--shadow-soft);
+    cursor: pointer;
+}
+
+.sys-hero:hover {
+    border-color: rgba(255, 94, 79, 0.45);
+}
+
+.sys-hero:focus-visible {
+    outline: 2px solid #FF5A52;
+    outline-offset: 2px;
 }
 
 .sys-hero-main {
@@ -208,13 +218,6 @@
     font-weight: 600;
     color: var(--text-2);
     white-space: nowrap;
-}
-
-.sys-hero-action {
-    padding: 8px 14px;
-    font-size: 12px;
-    border-radius: 9px;
-    flex-shrink: 0;
 }
 
 /* ---- Hexagonal coral badge ---- */

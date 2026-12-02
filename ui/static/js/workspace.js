@@ -118,7 +118,7 @@
                     info: "Generates the detailed report for the current active firewall assessment."
                 },
                 {
-                    text: "Show the latest stored firewall audit.",
+                    text: "Show the last firewall stored audit assessment.",
                     info: "Retrieves the most recently persisted firewall assessment from HeimDRIX rather than running a new audit."
                 },
                 {

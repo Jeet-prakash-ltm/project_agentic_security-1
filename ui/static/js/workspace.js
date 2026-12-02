@@ -136,44 +136,44 @@
             label: "Cloud Zero Trust",
             prompts: [
                 {
-                    text: "Run a new Zero Trust assessment.",
-                    info: "Starts a fresh Zero Trust assessment against the selected cloud environment."
+                    text: "Start a new Zero Trust assessment and show the complete results.",
+                    info: "Starts a fresh live assessment and returns the overall posture, pillar scores, findings, and assessment status."
                 },
                 {
-                    text: "Assess the Identity pillar.",
-                    info: "Evaluates identity controls such as MFA, privileged access, and identity governance."
+                    text: "Start a new Zero Trust assessment and show the Identity pillar details only.",
+                    info: "Runs a fresh assessment but focuses the response on Identity checks, score, passed/failed controls, findings, and recommendations."
                 },
                 {
-                    text: "Check the Network pillar now.",
-                    info: "Evaluates network segmentation, exposure, and traffic-control maturity for Zero Trust."
+                    text: "Start a new Zero Trust assessment and show the Network pillar details only.",
+                    info: "Runs a fresh assessment and focuses the response on the Network pillar, including score, checks, findings, and evidence."
                 },
                 {
-                    text: "Show findings from the Zero Trust assessment I just ran.",
-                    info: "Opens the findings from the most recent Zero Trust assessment in this conversation."
+                    text: "Show all findings from the Zero Trust assessment I just ran.",
+                    info: "Continues the active assessment and returns its findings without starting another assessment."
                 },
                 {
-                    text: "Check the status of my current Zero Trust assessment.",
-                    info: "Shows whether the running assessment is queued, collecting evidence, or complete."
+                    text: "Check the status of the Zero Trust assessment I just started.",
+                    info: "Uses the active assessment context to retrieve its current status instead of starting another assessment."
                 },
                 {
-                    text: "Generate the current Zero Trust report.",
-                    info: "Builds the downloadable Zero Trust report for the current assessment."
+                    text: "Generate the report for the Zero Trust assessment I just ran.",
+                    info: "Generates the report for the active assessment with overall results, pillar scores, findings, and available evidence."
                 },
                 {
-                    text: "Show the latest stored Zero Trust assessment.",
-                    info: "Retrieves the newest saved Zero Trust assessment from Heimdrix history."
+                    text: "Show the results of the latest stored Zero Trust assessment.",
+                    info: "Retrieves the most recent persisted Zero Trust assessment with overall score, risk, pillar results, and finding summary."
                 },
                 {
-                    text: "Show Identity findings from the latest stored assessment.",
-                    info: "Opens Identity-pillar findings from the latest saved Zero Trust assessment."
+                    text: "Show all Identity pillar findings from the last stored Zero Trust assessment.",
+                    info: "Retrieves stored Identity findings from the latest persisted assessment with severity, control details, evidence, and recommendations."
                 },
                 {
-                    text: "Show the previous Zero Trust assessment.",
-                    info: "Retrieves the assessment before the latest one for comparison."
+                    text: "Show the previous stored Zero Trust assessment and its results.",
+                    info: "Retrieves the assessment immediately before the latest persisted assessment for historical review."
                 },
                 {
-                    text: "Compare the last two Zero Trust assessments.",
-                    info: "Shows score and finding changes between the two most recent saved assessments."
+                    text: "Compare the last two stored Zero Trust assessments.",
+                    info: "Compares the two most recent persisted assessments and highlights changes in overall and pillar scores."
                 }
             ]
         }

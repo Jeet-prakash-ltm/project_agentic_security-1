@@ -456,26 +456,76 @@
         reset();
     })();
 
+    function closePageInfoTips(except) {
+        var openButtons = document.querySelectorAll(".reports-info-btn.is-open");
+        Array.prototype.forEach.call(openButtons, function (item) {
+            if (except && item === except) {
+                return;
+            }
+            item.classList.remove("is-open");
+            item.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    function positionPageInfoTip(button) {
+        var tip = button.querySelector(".reports-info-tip");
+        if (!tip) {
+            return;
+        }
+        var icon = button.getBoundingClientRect();
+        var gap = 8;
+        var pad = 16;
+        var width = Math.min(320, window.innerWidth - pad * 2);
+        tip.style.width = width + "px";
+        tip.style.maxWidth = width + "px";
+        tip.style.left = icon.left + "px";
+        tip.style.top = icon.bottom + gap + "px";
+        var box = tip.getBoundingClientRect();
+        var left = icon.left;
+        if (left + box.width > window.innerWidth - pad) {
+            left = Math.max(pad, window.innerWidth - pad - box.width);
+        }
+        if (left < pad) {
+            left = pad;
+        }
+        var top = icon.bottom + gap;
+        if (top + box.height > window.innerHeight - pad) {
+            top = icon.top - gap - box.height;
+        }
+        if (top < pad) {
+            top = pad;
+        }
+        tip.style.left = left + "px";
+        tip.style.top = top + "px";
+    }
+
     document.addEventListener("click", function (event) {
         var button = event.target.closest(".reports-info-btn");
-        var openButtons = document.querySelectorAll(".reports-info-btn.is-open");
-        var i;
         if (button) {
             event.preventDefault();
+            event.stopPropagation();
             var willOpen = !button.classList.contains("is-open");
-            for (i = 0; i < openButtons.length; i += 1) {
-                openButtons[i].classList.remove("is-open");
-                openButtons[i].setAttribute("aria-expanded", "false");
-            }
+            closePageInfoTips(willOpen ? button : null);
             if (willOpen) {
                 button.classList.add("is-open");
                 button.setAttribute("aria-expanded", "true");
+                positionPageInfoTip(button);
             }
             return;
         }
-        for (i = 0; i < openButtons.length; i += 1) {
-            openButtons[i].classList.remove("is-open");
-            openButtons[i].setAttribute("aria-expanded", "false");
+        closePageInfoTips();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closePageInfoTips();
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        var open = document.querySelector(".reports-info-btn.is-open");
+        if (open) {
+            positionPageInfoTip(open);
         }
     });
 

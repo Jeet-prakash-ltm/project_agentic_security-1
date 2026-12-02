@@ -33,6 +33,11 @@
     gap: 18px;
     flex-wrap: wrap;
     margin-bottom: 12px;
+    overflow: visible;
+}
+
+.sys-page-header .page-title-line {
+    overflow: visible;
 }
 
 .sys-page-header h1 {

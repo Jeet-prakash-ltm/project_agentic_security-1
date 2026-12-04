@@ -403,16 +403,15 @@
             return;
         }
         if (state.assessment && state.assessment.partial && state.assessment.partial.length) {
-            bannerEl.hidden = false;
-            bannerEl.className = "zt-status-pill is-partial";
-            bannerEl.innerHTML = '<span class="zt-status-dot" aria-hidden="true"></span><strong>Partial</strong>';
+            bannerEl.hidden = true;
+            bannerEl.textContent = "";
             return;
         }
         if (state.assessment && (state.status === "completed" || state.assessment.completedAt)) {
             bannerEl.hidden = false;
             if (state.assessment.stale) {
-                bannerEl.className = "zt-status-pill is-stale";
-                bannerEl.innerHTML = '<span class="zt-status-dot" aria-hidden="true"></span><strong>Partial</strong>';
+                bannerEl.hidden = true;
+                bannerEl.textContent = "";
                 return;
             }
             bannerEl.className = "zt-status-pill is-success";

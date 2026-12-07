@@ -1956,9 +1956,22 @@ def api_insights():
         return jsonify({"error": "Administrator access required."}), 403
 
     target_user_id = (request.args.get("user_id") or "").strip()
-    if target_user_id:
-        return jsonify(insights_service.summarize(user_id=target_user_id))
-    return jsonify(insights_service.summarize())
+    agent_id = (request.args.get("agent_id") or "").strip()
+    agent_name = (request.args.get("agent_name") or "").strip()
+    range_key = (request.args.get("range") or "").strip()
+    start = (request.args.get("start") or "").strip()
+    end = (request.args.get("end") or "").strip()
+
+    return jsonify(
+        insights_service.summarize(
+            user_id=target_user_id or None,
+            agent_id=agent_id or None,
+            agent_name=agent_name or None,
+            range_key=range_key or None,
+            start=start or None,
+            end=end or None,
+        )
+    )
 
 
 @app.route("/api/insights/conversation/<conversation_id>")

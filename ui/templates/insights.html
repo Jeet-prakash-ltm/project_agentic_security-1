@@ -8,107 +8,197 @@
 
 {% block content %}
 
-<div class="insights-header">
-    <div>
-        <div class="page-title-line">
-            <h1>Agent Insights</h1>
-            {% with page_info_label="About agent insights", page_info_text="Agent Insights tracks cost, live connectivity, and token or latency history for each registered agent." %}
-            {% include "_page_info.html" %}
-            {% endwith %}
+<div class="ai-shell">
+    <header class="ai-page-head">
+        <div class="ai-page-head-main">
+            <div class="page-title-line">
+                <h1>Agent Insights</h1>
+                {% with page_info_label="About agent insights", page_info_text="Agent Insights tracks cost, live connectivity, and token or latency history for each registered agent using recorded backend telemetry." %}
+                {% include "_page_info.html" %}
+                {% endwith %}
+            </div>
+            <p class="ai-page-sub">Cost observability, token and latency history, and live connectivity across the agent estate.</p>
         </div>
-        <p>Cost observability plus live agent connectivity and token/latency history tracked per agent.</p>
-    </div>
-    <div class="insights-header-actions">
-        <button class="btn btn-ghost" id="refreshInsightsBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/></svg>
-            Refresh
-        </button>
-    </div>
-</div>
-
-<div class="insights-filters" id="insightsFilters">
-    <div class="insights-filter insights-user-search" id="insightsUserSearch">
-        <label class="insights-user-label" for="insightsUserInput">User</label>
-        <div class="insights-user-combo">
-            <svg class="insights-user-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="text" id="insightsUserInput" class="insights-user-input" value="All users" placeholder="All users" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="insightsUserList" aria-label="Search users">
-            <button type="button" class="insights-user-clear" id="insightsUserClear" hidden aria-label="Reset to all users">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <div class="ai-refresh">
+            <span class="ai-refresh-stamp" id="insightsLastChecked">Last checked —</span>
+            <button class="btn btn-primary ai-refresh-btn" id="refreshInsightsBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/></svg>
+                Refresh
             </button>
-            <ul class="insights-user-list" id="insightsUserList" role="listbox" hidden></ul>
         </div>
-    </div>
-    <div class="insights-filter insights-user-search" id="insightsAgentSearch">
-        <label class="insights-user-label" for="insightsAgentInput">Agent</label>
-        <div class="insights-user-combo">
-            <svg class="insights-user-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="text" id="insightsAgentInput" class="insights-user-input" placeholder="Search agents" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="insightsAgentList" aria-label="Search agents">
-            <button type="button" class="insights-user-clear" id="insightsAgentClear" hidden aria-label="Clear selected agent">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </header>
+
+    <section class="ai-filterbar" id="insightsFilters" aria-label="Insight filters">
+        <div class="ai-filter">
+            <label class="ai-filter-label" for="insightsUserInput">User</label>
+            <div class="ai-combo" id="insightsUserSearch">
+                <svg class="ai-combo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" id="insightsUserInput" class="ai-combo-input" value="All users" placeholder="All users" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="insightsUserList" aria-label="Search users">
+                <button type="button" class="ai-combo-clear" id="insightsUserClear" hidden aria-label="Reset to all users">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <ul class="ai-combo-list" id="insightsUserList" role="listbox" hidden></ul>
+            </div>
+        </div>
+        <div class="ai-filter">
+            <label class="ai-filter-label" for="insightsAgentInput">Agent</label>
+            <div class="ai-combo" id="insightsAgentSearch">
+                <svg class="ai-combo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" id="insightsAgentInput" class="ai-combo-input" placeholder="All agents" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="insightsAgentList" aria-label="Search agents">
+                <button type="button" class="ai-combo-clear" id="insightsAgentClear" hidden aria-label="Clear selected agent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <ul class="ai-combo-list" id="insightsAgentList" role="listbox" hidden></ul>
+            </div>
+        </div>
+        <div class="ai-filter">
+            <label class="ai-filter-label" for="insightsRangeSelect">Time Range</label>
+            <div class="ai-range">
+                <select id="insightsRangeSelect" class="ai-range-select" aria-label="Time range">
+                    <option value="all">All time</option>
+                    <option value="day">Previous day</option>
+                    <option value="week">Past 1 week</option>
+                    <option value="month">Past month</option>
+                    <option value="6mo">Past 6 months</option>
+                    <option value="year">Past 1 year</option>
+                    <option value="custom">Custom range</option>
+                </select>
+                <div class="ai-range-custom" id="insightsRangeCustom" hidden>
+                    <input type="date" id="insightsRangeStart" class="ai-range-date" aria-label="Start date">
+                    <span class="ai-range-dash" aria-hidden="true">→</span>
+                    <input type="date" id="insightsRangeEnd" class="ai-range-date" aria-label="End date">
+                </div>
+            </div>
+        </div>
+        <div class="ai-filter-actions">
+            <button type="button" class="btn btn-ghost ai-reset-btn" id="resetInsightsFiltersBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Reset Filters
             </button>
-            <ul class="insights-user-list" id="insightsAgentList" role="listbox" hidden></ul>
         </div>
-    </div>
+    </section>
+
+    <section class="ai-card ai-observability">
+        <div class="ai-card-head">
+            <div>
+                <h3>Cost Observability</h3>
+                <span class="ai-card-sub" id="aiObsSub">AI spend and token consumption across the selected scope</span>
+            </div>
+            <span class="ai-scope-badge" id="aiScopeBadge" hidden></span>
+        </div>
+
+        <div class="ai-kpi-grid">
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Est. AI Cost</span>
+                <strong class="ai-kpi-value is-accent" id="costTotal">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Total Tokens</span>
+                <strong class="ai-kpi-value" id="costTokens">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Input Tokens</span>
+                <strong class="ai-kpi-value" id="costInputTokens">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Output Tokens</span>
+                <strong class="ai-kpi-value" id="costOutputTokens">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Cached Tokens</span>
+                <strong class="ai-kpi-value" id="costCachedTokens">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Reasoning Tokens</span>
+                <strong class="ai-kpi-value" id="costReasoningTokens">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Conversations</span>
+                <strong class="ai-kpi-value" id="costConvs">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Turns</span>
+                <strong class="ai-kpi-value" id="costTurns">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Avg Latency</span>
+                <strong class="ai-kpi-value" id="costLatency">-</strong>
+            </div>
+            <div class="ai-kpi">
+                <span class="ai-kpi-label">Avg Tokens / Turn</span>
+                <strong class="ai-kpi-value" id="costAvgTokens">-</strong>
+            </div>
+        </div>
+
+        <div class="ai-charts" id="insightsCharts">
+            <div class="ai-chart" data-chart="tokens">
+                <div class="ai-chart-head">
+                    <div>
+                        <span class="ai-chart-title">Token Usage</span>
+                        <span class="ai-chart-sub">Input, output and total per recorded turn</span>
+                    </div>
+                    <div class="ai-chart-legend" id="tokensLegend">
+                        <button type="button" class="ai-legend-btn is-on" data-series="input" data-chart="tokens"><i class="ai-legend-dot" data-color="input"></i>Input</button>
+                        <button type="button" class="ai-legend-btn is-on" data-series="output" data-chart="tokens"><i class="ai-legend-dot" data-color="output"></i>Output</button>
+                        <button type="button" class="ai-legend-btn is-on" data-series="total" data-chart="tokens"><i class="ai-legend-dot" data-color="total"></i>Total</button>
+                    </div>
+                </div>
+                <div class="ai-chart-body" id="tokensChartBody">
+                    <div class="section-loading"><span class="spinner"></span><span class="section-loading-text">Loading token history…</span></div>
+                </div>
+            </div>
+            <div class="ai-chart" data-chart="latency">
+                <div class="ai-chart-head">
+                    <div>
+                        <span class="ai-chart-title">Latency per Turn</span>
+                        <span class="ai-chart-sub">Recorded response latency over time</span>
+                    </div>
+                    <div class="ai-chart-legend">
+                        <span class="ai-legend-static"><i class="ai-legend-dot" data-color="latency"></i>Latency</span>
+                    </div>
+                </div>
+                <div class="ai-chart-body" id="latencyChartBody">
+                    <div class="section-loading"><span class="spinner"></span><span class="section-loading-text">Loading latency history…</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-drivers">
+            <div class="ai-drivers-head">
+                <div>
+                    <h4>Top Cost Drivers</h4>
+                    <span class="ai-card-sub">Click a bar to filter the dashboard to that driver</span>
+                </div>
+                <div class="ai-toggle" role="group" aria-label="Cost driver grouping">
+                    <button type="button" class="ai-toggle-btn is-active" data-driver-mode="agent">By Agent</button>
+                    <button type="button" class="ai-toggle-btn" data-driver-mode="user">By User</button>
+                </div>
+            </div>
+            <div class="ai-driver-list" id="costDrivers">
+                <p class="ai-driver-empty">No token usage recorded yet. Chat with an agent in the AI Workspace to start tracking.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ai-card ai-health" id="agentHealthSection">
+        <div class="ai-card-head">
+            <div>
+                <h3>Agent Health</h3>
+                <span class="ai-card-sub" id="agentHealthUpdated">Live connectivity probing configured agents</span>
+            </div>
+            <button type="button" class="ai-collapse-btn" id="agentHealthToggle" aria-expanded="true" aria-controls="agentHealthList">
+                <span class="ai-collapse-text">Collapse</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+        </div>
+        <div class="ai-health-list" id="agentHealthList">
+            <div class="section-loading"><span class="spinner"></span><span class="section-loading-text">Checking configured agents…</span></div>
+        </div>
+    </section>
 </div>
-
-<section class="agent-health card">
-    <div class="section-head">
-        <div>
-            <h3>Agent Health</h3>
-            <span class="section-sub">Live or down connectivity status per configured agent</span>
-        </div>
-        <span class="agent-health-updated" id="agentHealthUpdated"></span>
-    </div>
-    <div class="agent-health-list" id="agentHealthList">
-        <div class="section-loading"><span class="spinner"></span><span class="section-loading-text">Checking configured agents…</span></div>
-    </div>
-</section>
-
-<section class="cost-observability card">
-    <div class="section-head">
-        <div>
-            <h3>Cost Observability</h3>
-            <span class="section-sub">AI spend and token consumption tracked per agent</span>
-        </div>
-    </div>
-    <div class="cost-grid">
-        <div class="cost-kpi">
-            <span class="cost-kpi-label">Est. AI Cost</span>
-            <strong id="costTotal">-</strong>
-        </div>
-        <div class="cost-kpi">
-            <span class="cost-kpi-label">Token Consumption</span>
-            <strong id="costTokens">-</strong>
-        </div>
-        <div class="cost-kpi">
-            <span class="cost-kpi-label">Conversations</span>
-            <strong id="costConvs">-</strong>
-        </div>
-        <div class="cost-kpi">
-            <span class="cost-kpi-label">Avg Latency</span>
-            <strong id="costLatency">-</strong>
-        </div>
-    </div>
-    <div class="cost-drivers">
-        <h4>Top Cost Drivers</h4>
-        <div class="cost-driver-list" id="costDrivers">
-            <p class="cost-driver-empty">No token usage recorded yet. Chat with an agent in the AI Workspace to start tracking.</p>
-        </div>
-    </div>
-</section>
-
-<section class="agent-history-list" id="agentHistoryPanels" hidden>
-    <div class="empty-state card">
-        <div class="empty-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0012 2z"/></svg>
-        </div>
-        <div class="section-loading"><span class="spinner"></span><span class="section-loading-text">Loading agent usage history…</span></div>
-        <p>Fetching token and latency telemetry from Azure Application Insights.</p>
-    </div>
-</section>
 
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/insights.js') }}?v=26"></script>
+<script src="{{ url_for('static', filename='js/insights.js') }}?v=27"></script>
 {% endblock %}

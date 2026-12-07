@@ -650,3 +650,11 @@
     border-radius: inherit;
     background: rgba(26, 26, 26, 0.72);
 }
+
+.map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}

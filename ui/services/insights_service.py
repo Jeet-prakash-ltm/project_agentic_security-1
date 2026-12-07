@@ -4,11 +4,17 @@ Each row is one chat conversation; the ``data`` JSONB payload holds
 ``created``/``updated`` and the ordered ``turns`` list. Output shapes match
 the previous ``insights.json`` documents so the Insights UI contract is
 unchanged.
+
+``summarize`` optionally narrows the aggregation to an agent and/or a time
+window. The window is applied to the real per-turn ``timestamp`` values
+stored in the database - no values are estimated or scaled. Callers that omit
+the new arguments keep the previous all-time, all-agent behaviour.
 """
 
 import threading
 import time
 import uuid
+from datetime import datetime
 
 from database.db import get_session
 from database.repositories import InsightsRepository
@@ -23,13 +29,55 @@ MAX_TURNS = 500
 MAX_CONVERSATIONS = 200
 MAX_SERIES_POINTS = 800
 
+# Time-range presets are windows over real timestamps, not metric multipliers.
+RANGE_SECONDS = {
+    "day": 86400,
+    "week": 7 * 86400,
+    "month": 30 * 86400,
+    "6mo": 182 * 86400,
+    "year": 365 * 86400,
+}
+
 
 def _estimate_cost(input_tokens, output_tokens):
+    # Cached and reasoning tokens are already part of the input/output totals,
+    # so they are never billed twice here.
     return round(
         input_tokens / 1e6 * INPUT_PRICE_PER_M
         + output_tokens / 1e6 * OUTPUT_PRICE_PER_M,
         4,
     )
+
+
+def _parse_day(value, end_of_day):
+    try:
+        parsed = datetime.strptime((value or "").strip(), "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return None
+    if end_of_day:
+        parsed = parsed.replace(hour=23, minute=59, second=59, microsecond=999000)
+    return parsed.timestamp()
+
+
+def _window(range_key, start, end):
+    """Resolve a filter into an absolute ``(start_ts, end_ts)`` range.
+
+    Returns ``None`` for "all time" (no narrowing).
+    """
+    key = (range_key or "").strip()
+    if key in RANGE_SECONDS:
+        now = time.time()
+        return (now - RANGE_SECONDS[key], now)
+    if key == "custom":
+        start_ts = _parse_day(start, False)
+        end_ts = _parse_day(end, True)
+        if start_ts is None or end_ts is None:
+            return None
+        if end_ts < start_ts:
+            start_ts = _parse_day(end, False)
+            end_ts = _parse_day(start, True)
+        return (start_ts, end_ts)
+    return None
 
 
 def _repo():
@@ -104,7 +152,10 @@ def record_turn(agent, messages, usage, latency_ms, reply="", conversation_id=No
     return conversation_id
 
 
-def summarize(user_id=None):
+def summarize(user_id=None, agent_id=None, agent_name=None, range_key=None,
+              start=None, end=None):
+    window = _window(range_key, start, end)
+
     conversations = sorted(
         _all_conversations(user_id=user_id),
         key=lambda c: (c.get("updated") or 0),
@@ -123,7 +174,13 @@ def summarize(user_id=None):
     except Exception:
         registry = {}
 
+    def in_window(ts):
+        if window is None:
+            return True
+        return window[0] <= (ts or 0) <= window[1]
+
     by_agent = {}
+    by_user = {}
     series_map = {}
     total = {
         "conversations": 0,
@@ -140,13 +197,31 @@ def summarize(user_id=None):
 
     recent = []
     for conversation in conversations:
-        agent_id = conversation.get("agent_id") or "unknown"
-        registered = registry.get(agent_id) or {}
+        raw_agent_id = conversation.get("agent_id") or "unknown"
+        registered = registry.get(raw_agent_id) or {}
+        resolved_name = (
+            registered.get("name")
+            or conversation.get("agent_name")
+            or raw_agent_id
+        )
+
+        if agent_id and raw_agent_id != agent_id:
+            continue
+        if agent_name and agent_name != resolved_name:
+            continue
+
+        turns = conversation.get("turns", [])
+        scoped_turns = [t for t in turns if in_window(t.get("timestamp"))]
+
+        # A time window only counts conversations that have turns inside it.
+        if window is not None and not scoped_turns:
+            continue
+
         agent = by_agent.setdefault(
-            agent_id,
+            raw_agent_id,
             {
-                "agent_id": agent_id,
-                "agent_name": registered.get("name") or conversation.get("agent_name", agent_id),
+                "agent_id": raw_agent_id,
+                "agent_name": resolved_name,
                 "agent_type": registered.get("type") or conversation.get("agent_type", ""),
                 "model": conversation.get("model", ""),
                 "conversations": 0,
@@ -158,26 +233,50 @@ def summarize(user_id=None):
                 "cache_write_tokens": 0,
                 "reasoning_tokens": 0,
                 "total_latency_ms": 0,
-                "last_active": conversation.get("updated"),
+                "last_active": None,
                 "created": conversation.get("created"),
             },
         )
 
-        agent["conversations"] += 1
-        agent["turns"] += len(conversation.get("turns", []))
-        agent["last_active"] = max(
-            agent["last_active"] or 0, conversation.get("updated") or 0
+        uid = conversation.get("user_id") or ""
+        user_record = by_user.setdefault(
+            uid,
+            {
+                "user_id": uid,
+                "conversations": 0,
+                "turns": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0,
+                "last_active": None,
+            },
         )
 
-        total["conversations"] += 1
-        total["turns"] += len(conversation.get("turns", []))
-        if conversation.get("updated"):
-            total["last_active"] = max(total["last_active"] or 0, conversation["updated"])
+        conv_last = None
+        if window is None:
+            conv_last = conversation.get("updated")
+        else:
+            for turn in scoped_turns:
+                conv_last = max(conv_last or 0, turn.get("timestamp") or 0)
 
-        turns = conversation.get("turns", [])
-        total["latency_ms"] += sum(t.get("latency_ms", 0) for t in turns)
-        series = series_map.setdefault(agent_id, [])
-        for turn in turns:
+        agent["conversations"] += 1
+        agent["turns"] += len(scoped_turns)
+        if conv_last:
+            agent["last_active"] = max(agent["last_active"] or 0, conv_last)
+
+        user_record["conversations"] += 1
+        user_record["turns"] += len(scoped_turns)
+        if conv_last:
+            user_record["last_active"] = max(user_record["last_active"] or 0, conv_last)
+
+        total["conversations"] += 1
+        total["turns"] += len(scoped_turns)
+        if conv_last:
+            total["last_active"] = max(total["last_active"] or 0, conv_last)
+
+        total["latency_ms"] += sum(t.get("latency_ms", 0) for t in scoped_turns)
+        series = series_map.setdefault(raw_agent_id, [])
+        for turn in scoped_turns:
             total["input_tokens"] += turn.get("input_tokens", 0)
             total["output_tokens"] += turn.get("output_tokens", 0)
             total["total_tokens"] += turn.get("total_tokens", 0)
@@ -193,6 +292,10 @@ def summarize(user_id=None):
             agent["reasoning_tokens"] += turn.get("reasoning_tokens", 0)
             agent["total_latency_ms"] += turn.get("latency_ms", 0)
 
+            user_record["input_tokens"] += turn.get("input_tokens", 0)
+            user_record["output_tokens"] += turn.get("output_tokens", 0)
+            user_record["total_tokens"] += turn.get("total_tokens", 0)
+
             series.append(
                 {
                     "ts": turn.get("timestamp") or conversation.get("updated"),
@@ -206,14 +309,13 @@ def summarize(user_id=None):
         recent.append(
             {
                 "id": conversation.get("id", ""),
-                "agent_name": (registry.get(agent_id) or {}).get("name")
-                or conversation.get("agent_name", ""),
+                "agent_name": resolved_name,
                 "model": conversation.get("model", ""),
                 "created": conversation.get("created"),
                 "updated": conversation.get("updated"),
-                "turn_count": len(conversation.get("turns", [])),
-                "last_tokens": (conversation.get("turns", []) or [{}])[-1].get("total_tokens", 0),
-                "last_latency_ms": (conversation.get("turns", []) or [{}])[-1].get("latency_ms", 0),
+                "turn_count": len(scoped_turns),
+                "last_tokens": (scoped_turns or [{}])[-1].get("total_tokens", 0),
+                "last_latency_ms": (scoped_turns or [{}])[-1].get("latency_ms", 0),
             }
         )
 
@@ -234,8 +336,18 @@ def summarize(user_id=None):
         )
         agent["series"] = points[-MAX_SERIES_POINTS:]
 
+    users = []
+    for record in by_user.values():
+        record["cost"] = _estimate_cost(
+            record.get("input_tokens", 0), record.get("output_tokens", 0)
+        )
+        users.append(record)
+
     total["avg_latency_ms"] = (
         int(total["latency_ms"] / total["turns"]) if total["turns"] else 0
+    )
+    total["avg_tokens_per_turn"] = (
+        int(total["total_tokens"] / total["turns"]) if total["turns"] else 0
     )
     total.pop("latency_ms", None)
     total["cost"] = _estimate_cost(
@@ -245,7 +357,11 @@ def summarize(user_id=None):
     return {
         "agents": sorted(by_agent.values(), key=lambda a: a["last_active"] or 0, reverse=True),
         "totals": total,
+        "by_user": sorted(users, key=lambda u: u.get("cost") or 0, reverse=True),
         "recent": recent[:50],
+        "window": (
+            {"start": window[0], "end": window[1]} if window is not None else None
+        ),
     }
 
 

@@ -62,7 +62,6 @@
     var bannerEl = document.getElementById("ztStatusPill");
     var progressEl = document.getElementById("ztProgress");
     var runBtn = document.getElementById("ztRunBtn");
-    var refreshBtn = document.getElementById("ztRefreshBtn");
     var confirmModal = document.getElementById("ztConfirmModal");
     var drawer = document.getElementById("ztDrawer");
     var drawerBackdrop = document.getElementById("ztDrawerBackdrop");
@@ -3150,7 +3149,6 @@
         setView(pathToView(location.href), false);
     });
     if (runBtn) runBtn.addEventListener("click", openConfirm);
-    if (refreshBtn) refreshBtn.addEventListener("click", openConfirm);
     document.getElementById("ztConfirmCancel").addEventListener("click", closeConfirm);
     document.getElementById("ztConfirmRun").addEventListener("click", startAssessment);
     if (tenantBtn) {

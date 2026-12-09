@@ -126,7 +126,7 @@
                     info: "Lists all firewalls stored in HeimDRIX inventory. Shows available device details and latest stored/status information."
                 },
                 {
-                    text: "Show previous stored firewall assessments, newest first.",
+                    text: "Show all previously stored firewall audit assessments, including completed and failed runs, sorted by latest assessment date first, with compliance scores and risk levels.",
                     info: "Lists earlier persisted firewall assessments ordered from newest to oldest. Shows assessment history without starting a new audit."
                 }
             ]

@@ -1,0 +1,536 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Zero Trust Assessment",
+    "version": "1.0.0",
+    "description": "Start a Zero Trust assessment, poll status, and retrieve the scored report. Collectors stay internal and are not exposed to the agent."
+  },
+  "servers": [
+    {
+      "url": "https://zero-trust-assessment.azurewebsites.net"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "function_key": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "code",
+        "description": "Azure Functions host key."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "failed"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "StartAssessmentRequest": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "Assessment scope. Defaults to tenant.",
+            "example": "tenant"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "When true, always run a fresh collection and ignore the 30 minute cache. Defaults to false.",
+            "example": false
+          }
+        }
+      },
+      "AssessmentIdRequest": {
+        "type": "object",
+        "required": [
+          "assessment_id"
+        ],
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "description": "Assessment identifier returned by StartZeroTrustAssessment.",
+            "example": "31f5ad85-871a-45ba-b3fd-44abdc4472d9"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional filter returning only the requested pillars or collectors. Accepts pillar names (Identity, Devices, Network, Data, Infrastructure) or collector keys (conditional_access, privileged_roles, device_compliance, managed_devices, network_security, sensitivity_labels, dlp_policies, defender_secure_score, defender_assessments, ...). Use 'all' for the full assessment.",
+            "example": [
+              "Infrastructure"
+            ]
+          },
+          "full": {
+            "type": "boolean",
+            "description": "When true, return the whole assessment including every pillar, finding, and the raw evidence. Defaults to false.",
+            "example": false
+          }
+        }
+      },
+      "CacheMetadata": {
+        "type": "object",
+        "properties": {
+          "cache_ttl_minutes": {
+            "type": "integer",
+            "description": "How long a completed assessment is reused before it is refreshed."
+          },
+          "cache_age_minutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "cache_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PillarSummary": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "integer"
+          },
+          "checks": {
+            "type": "integer"
+          }
+        }
+      },
+      "AssessmentSummary": {
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "integer"
+          },
+          "checks": {
+            "type": "integer"
+          },
+          "pillars": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PillarSummary"
+            }
+          }
+        }
+      },
+      "StartAssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "example": "StartZeroTrustAssessment"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "nullable": true
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AssessmentSummary"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "True when a completed assessment from the last 30 minutes was reused instead of running a fresh collection."
+          },
+          "cache_ttl_minutes": {
+            "type": "integer"
+          },
+          "cache_age_minutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "cache_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AssessmentStatusResponse": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "example": "GetAssessmentStatus"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "subscription_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "nullable": true
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AssessmentSummary"
+          },
+          "full": {
+            "type": "boolean",
+            "description": "True when the whole assessment (pillars, findings, evidence) is included."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The pillars or collectors included in this response."
+          },
+          "pillars": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PillarSummary"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Raw collector output. Only included when full=true or sections are requested."
+          },
+          "cache_ttl_minutes": {
+            "type": "integer"
+          },
+          "cache_age_minutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "cache_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "pillar": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pass",
+              "Fail",
+              "Error"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentReportResponse": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "example": "GetAssessmentReport"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "subscription_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AssessmentSummary"
+          },
+          "pillars": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PillarSummary"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "function_key": []
+    }
+  ],
+  "paths": {
+    "/api/StartZeroTrustAssessment": {
+      "post": {
+        "operationId": "StartZeroTrustAssessment",
+        "summary": "Start (or reuse) a Zero Trust assessment",
+        "description": "Collects tenant identity, device, network, data, and infrastructure configuration, scores Zero Trust checks, and stores the result. Results are cached for 30 minutes: if a completed assessment newer than 30 minutes exists it is returned with cached=true instead of re-running the collectors. Pass force=true to always run fresh. Call this first, then use GetAssessmentStatus to read the details you need. Returns assessment_id for status and report calls.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAssessmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assessment started or completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartAssessmentResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Assessment failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/GetAssessmentStatus": {
+      "post": {
+        "operationId": "GetAssessmentStatus",
+        "summary": "Get assessment details",
+        "description": "Returns the assessment score, summary, and pillar breakdown for an assessment_id from StartZeroTrustAssessment. By default only the concise required details are returned. Pass sections (e.g. [\"Infrastructure\"] or [\"defender_secure_score\"]) to get the findings and evidence for specific pillars/collectors, or full=true to see the whole assessment (all pillars, findings, and raw evidence). Reuse this endpoint for up to 30 minutes without re-running StartZeroTrustAssessment.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assessment status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "assessment_id is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assessment was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/GetAssessmentReport": {
+      "post": {
+        "operationId": "GetAssessmentReport",
+        "summary": "Get the full assessment report",
+        "description": "Always returns the complete scored Zero Trust report: every pillar, all pass/fail/error findings with severity, detail, and remediation, plus the raw evidence. Regenerated each time a new assessment runs (every 30 minutes when the cache expires).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assessment report or not-ready status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "assessment_id is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assessment was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

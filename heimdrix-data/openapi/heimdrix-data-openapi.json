@@ -1,0 +1,2218 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Heimdrix Data",
+    "version": "1.0.0",
+    "description": "Parameterized queries against persisted LTM Security PostgreSQL data. Firewall inventory status is a live TCP probe of the current management IP (live/down now), not the stored historical value. Does not run live PAN-OS or Zero Trust assessments. Callers never pass SQL. Missing ids return 404. Users omit password hashes, agents omit API keys, tenants omit secrets."
+  },
+  "servers": [
+    {
+      "url": "https://heimdrix-data.azurewebsites.net"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "function_key": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "code",
+        "description": "Azure Functions host key."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "AssessmentFilter": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "security_domain": {
+                "type": "string",
+                "description": "network_security or zero_trust",
+                "example": "zero_trust"
+              },
+              "assessment_type": {
+                "type": "string",
+                "description": "firewall_audit or zero_trust"
+              },
+              "firewall_id": {
+                "type": "string"
+              },
+              "tenant_id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "FindingFilter": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "assessment_id": {
+                "type": "string"
+              },
+              "security_domain": {
+                "type": "string"
+              },
+              "pillar": {
+                "type": "string",
+                "description": "Exact pillar name. Zero Trust uses Identity, Devices, Network, Data, Infrastructure. Lowercase identity returns empty."
+              },
+              "severity": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "ZeroTrustPillarRequest": {
+        "type": "object",
+        "required": [
+          "assessment_id",
+          "pillar"
+        ],
+        "properties": {
+          "assessment_id": {
+            "type": "string"
+          },
+          "pillar": {
+            "type": "string",
+            "description": "Identity, Devices, Network, Data, or Infrastructure. Case-sensitive.",
+            "example": "Identity"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200
+          }
+        }
+      },
+      "Assessment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "assessment_type": {
+            "type": "string"
+          },
+          "security_domain": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "asset_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "subscription_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "firewall_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "overall_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "compliance_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "security_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "risk_level": {
+            "type": "string",
+            "nullable": true
+          },
+          "total_checks": {
+            "type": "integer"
+          },
+          "passed_checks": {
+            "type": "integer"
+          },
+          "failed_checks": {
+            "type": "integer"
+          },
+          "error_checks": {
+            "type": "integer"
+          },
+          "critical_findings": {
+            "type": "integer"
+          },
+          "high_findings": {
+            "type": "integer"
+          },
+          "medium_findings": {
+            "type": "integer"
+          },
+          "low_findings": {
+            "type": "integer"
+          },
+          "total_findings": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "nullable": true
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "pillar": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "control_id": {
+            "type": "string"
+          },
+          "control_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "risk_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "finding": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "observed_value": {
+            "nullable": true
+          },
+          "expected_value": {
+            "nullable": true
+          },
+          "remediation": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "pillar": {
+            "type": "string"
+          },
+          "collector": {
+            "type": "string"
+          },
+          "evidence_type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Firewall": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device_name": {
+            "type": "string"
+          },
+          "device_type": {
+            "type": "string"
+          },
+          "host_name": {
+            "type": "string"
+          },
+          "host_ip": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          },
+          "clone_of": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Current live/down result from probing host_ip on TCP 443 then 22 now. Not the stored historical value."
+          },
+          "last_checked": {
+            "type": "string",
+            "nullable": true
+          },
+          "created": {
+            "type": "string",
+            "nullable": true
+          },
+          "stored_status": {
+            "type": "string",
+            "nullable": true,
+            "description": "Previously stored historical status from managed_firewalls.status."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "True when the current management IP answers TCP 443 or 22 now."
+          },
+          "checked_at": {
+            "type": "number",
+            "description": "Unix timestamp of the live probe."
+          },
+          "status_source": {
+            "type": "string",
+            "description": "live_probe when status is from a current TCP check."
+          }
+        }
+      },
+      "SecurityJob": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "security_domain": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "AgentActivity": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true
+          },
+          "updated": {
+            "type": "string",
+            "nullable": true
+          },
+          "message_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string",
+            "nullable": true
+          },
+          "ts": {
+            "type": "string",
+            "nullable": true
+          },
+          "meta": {
+            "nullable": true
+          }
+        }
+      },
+      "Insight": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "agent_name": {
+            "type": "string"
+          },
+          "agent_type": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "data": {
+            "nullable": true
+          }
+        }
+      },
+      "Agent": {
+        "type": "object",
+        "description": "Catalog entry. API keys are never returned.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "agent_endpoint": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "agent_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Tenant": {
+        "type": "object",
+        "description": "Cloud tenant inventory. Secrets are never returned.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tenant_name": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "cloud_provider": {
+            "type": "string"
+          },
+          "primary_domain": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "FirewallJob": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "firewall_host": {
+            "type": "string"
+          },
+          "device_group": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "panos_job_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "requested_payload": {
+            "nullable": true
+          },
+          "result": {
+            "nullable": true
+          },
+          "error_message": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_status": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AutomationJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "firewall_name": {
+            "type": "string"
+          },
+          "security_domain": {
+            "type": "string"
+          },
+          "workbook_name": {
+            "type": "string"
+          },
+          "actions": {
+            "nullable": true
+          },
+          "playbooks": {
+            "nullable": true
+          },
+          "sheets": {
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true
+          },
+          "operations": {
+            "nullable": true
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "description": "Portal user. Password hashes are never returned.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "service": {
+            "type": "string",
+            "example": "heimdrix-data"
+          },
+          "database": {
+            "type": "string",
+            "example": "connected"
+          }
+        }
+      },
+      "SchemaStatusResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ready": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/Assessment"
+          }
+        }
+      },
+      "AssessmentListResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assessment"
+            }
+          }
+        }
+      },
+      "FindingsResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          }
+        }
+      },
+      "EvidenceResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          }
+        }
+      },
+      "ZeroTrustPillarResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/Assessment"
+          },
+          "pillar": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "function_key": []
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Health check",
+        "description": "Confirms the Function App can reach PostgreSQL. Does not return assessment data.",
+        "responses": {
+          "200": {
+            "description": "Service and database are reachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_URL missing or PostgreSQL unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schema/status": {
+      "get": {
+        "operationId": "GetSchemaStatus",
+        "summary": "Canonical table presence",
+        "description": "Lists which canonical tables exist and which are missing. Read-only.",
+        "responses": {
+          "200": {
+            "description": "Schema status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStatusResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schema/bootstrap": {
+      "post": {
+        "operationId": "BootstrapSchema",
+        "summary": "Create missing canonical tables",
+        "description": "Additive CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS only. Never drops tables. Admin maintenance, not an assessment runner.",
+        "responses": {
+          "200": {
+            "description": "Bootstrap result."
+          },
+          "502": {
+            "description": "Bootstrap failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/latest": {
+      "post": {
+        "operationId": "GetLatestAssessment",
+        "summary": "Get the latest completed assessment",
+        "description": "Returns the newest completed assessments row. Filter by security_domain (network_security or zero_trust), assessment_type, firewall_id, or tenant_id. Does not start a new run.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentFilter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Latest assessment row (assessment may be null).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetLatestAssessmentGet",
+        "summary": "Get the latest completed assessment",
+        "parameters": [
+          {
+            "name": "security_domain",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assessment_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "firewall_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest assessment row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/history": {
+      "post": {
+        "operationId": "GetAssessmentHistory",
+        "summary": "List persisted assessments",
+        "description": "Paged assessment history ordered by completed_at desc. Same filters as latest. Default limit 50, max 200.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentFilter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assessment history.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/{assessment_id}": {
+      "get": {
+        "operationId": "GetAssessment",
+        "summary": "Get one assessment by id",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Canonical assessment_id. Reserved values history and latest are routed to those endpoints."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assessment row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assessment was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/{assessment_id}/findings": {
+      "post": {
+        "operationId": "GetAssessmentFindingsForId",
+        "summary": "List findings for one assessment",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pillar": {
+                    "type": "string",
+                    "example": "Identity"
+                  },
+                  "severity": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Finding rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/findings": {
+      "post": {
+        "operationId": "GetAssessmentFindings",
+        "summary": "List persisted assessment findings",
+        "description": "Filter by assessment_id and/or security_domain, pillar, severity, status. Ordered by risk_score desc. Default/max limit 200.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingFilter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Finding rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/{assessment_id}/evidence": {
+      "post": {
+        "operationId": "GetAssessmentEvidence",
+        "summary": "List evidence for an assessment",
+        "description": "Collector payloads for one assessment. Filter by pillar or collector.",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "pillar": {
+                        "type": "string",
+                        "example": "Identity"
+                      },
+                      "collector": {
+                        "type": "string",
+                        "example": "conditional_access"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evidence rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetAssessmentEvidenceGet",
+        "summary": "List evidence for an assessment",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pillar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "collector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zero-trust/pillar": {
+      "post": {
+        "operationId": "GetZeroTrustPillar",
+        "summary": "Get Zero Trust pillar findings and evidence",
+        "description": "Returns the assessment row plus findings and evidence for one pillar. assessment_id and pillar are required. Use pillar=Identity not identity.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZeroTrustPillarRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pillar payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZeroTrustPillarResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "assessment_id and pillar are required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assessment was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/firewalls": {
+      "get": {
+        "operationId": "GetFirewallInventory",
+        "summary": "List managed firewalls with live status",
+        "description": "Returns managed firewalls and probes each host_ip on TCP 443/22 now. status is live or down for the current IP, not the stored historical value. Pass firewall_id, device_name, or host_ip to check one firewall.",
+        "parameters": [
+          {
+            "name": "device_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Logical firewall name, for example vmpafw01"
+          },
+          {
+            "name": "host_ip",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Management IP to check live"
+          },
+          {
+            "name": "firewall_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Firewall inventory with live status for the current management IP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "firewall": {
+                      "$ref": "#/components/schemas/Firewall"
+                    },
+                    "firewalls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Firewall"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "GetFirewallInventoryPost",
+        "summary": "List managed firewalls with live status",
+        "description": "Same as GET /api/firewalls. status is a live TCP probe of the current management IP. Use device_name, host_ip, or firewall_id for one firewall.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "device_name": {
+                    "type": "string"
+                  },
+                  "host_ip": {
+                    "type": "string"
+                  },
+                  "firewall_id": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Firewall inventory with live status for the current management IP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "firewall": {
+                      "$ref": "#/components/schemas/Firewall"
+                    },
+                    "firewalls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Firewall"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs": {
+      "post": {
+        "operationId": "GetSecurityJobs",
+        "summary": "List persisted security jobs",
+        "description": "Filter by user_id, status, security_domain, operation. Pass job_id to return one job with operations (404 if missing).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "security_domain": {
+                        "type": "string"
+                      },
+                      "operation": {
+                        "type": "string"
+                      },
+                      "job_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job list or single job."
+          },
+          "404": {
+            "description": "Job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "operationId": "GetSecurityJob",
+        "summary": "Get one security job and its operations",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job with operations."
+          },
+          "404": {
+            "description": "Job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "post": {
+        "operationId": "GetReports",
+        "summary": "List persisted reports",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report history."
+          }
+        }
+      }
+    },
+    "/api/activity": {
+      "post": {
+        "operationId": "GetAgentActivity",
+        "summary": "List agent activity logs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "agent_id": {
+                        "type": "string"
+                      },
+                      "run_id": {
+                        "type": "string"
+                      },
+                      "activity": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Activity rows."
+          }
+        }
+      }
+    },
+    "/api/conversations": {
+      "post": {
+        "operationId": "GetConversations",
+        "summary": "List workspace chat conversations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conversation list."
+          }
+        }
+      }
+    },
+    "/api/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "GetConversation",
+        "summary": "Get one conversation",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversation row."
+          },
+          "404": {
+            "description": "Conversation was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversations/{conversation_id}/messages": {
+      "get": {
+        "operationId": "GetConversationMessages",
+        "summary": "List messages for a conversation",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversation and messages."
+          },
+          "404": {
+            "description": "Conversation was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/insights": {
+      "post": {
+        "operationId": "GetInsights",
+        "summary": "List agent insight / usage rows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "agent_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Insight rows."
+          }
+        }
+      }
+    },
+    "/api/insights/{insight_id}": {
+      "get": {
+        "operationId": "GetInsight",
+        "summary": "Get one insight conversation",
+        "parameters": [
+          {
+            "name": "insight_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insight row."
+          },
+          "404": {
+            "description": "Insight was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents": {
+      "get": {
+        "operationId": "GetAgents",
+        "summary": "List agent catalog entries without API keys",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent catalog."
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}": {
+      "get": {
+        "operationId": "GetAgent",
+        "summary": "Get one agent catalog entry without API key",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent row."
+          },
+          "404": {
+            "description": "Agent was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenants": {
+      "post": {
+        "operationId": "GetCloudTenants",
+        "summary": "List cloud tenants",
+        "description": "Cloud tenant inventory. Secrets are never returned.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tenant inventory."
+          }
+        }
+      }
+    },
+    "/api/tenants/{tenant_id}": {
+      "get": {
+        "operationId": "GetCloudTenant",
+        "summary": "Get one cloud tenant",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant row."
+          },
+          "404": {
+            "description": "Tenant was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/firewall-jobs": {
+      "post": {
+        "operationId": "GetFirewallJobs",
+        "summary": "List firewall execution jobs",
+        "description": "Filter by user_id, status, firewall_host. Pass task_id for one job (404 if missing).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "firewall_host": {
+                        "type": "string"
+                      },
+                      "task_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job list or single job."
+          },
+          "404": {
+            "description": "Firewall job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/firewall-jobs/{task_id}": {
+      "get": {
+        "operationId": "GetFirewallJob",
+        "summary": "Get one firewall execution job",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Firewall job."
+          },
+          "404": {
+            "description": "Firewall job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/automation-jobs": {
+      "post": {
+        "operationId": "GetAutomationJobs",
+        "summary": "List Hub Excel / automation jobs",
+        "description": "Filter by user_id, status, firewall_name. Pass job_id for one job (404 if missing).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "firewall_name": {
+                        "type": "string"
+                      },
+                      "job_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job list or single job."
+          },
+          "404": {
+            "description": "Automation job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/automation-jobs/{job_id}": {
+      "get": {
+        "operationId": "GetAutomationJob",
+        "summary": "Get one automation job",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Automation job."
+          },
+          "404": {
+            "description": "Automation job was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "post": {
+        "operationId": "GetUsers",
+        "summary": "List portal users without password hashes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Pagination"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User list."
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}": {
+      "get": {
+        "operationId": "GetUser",
+        "summary": "Get one portal user without password hash",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "User id or email."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User row."
+          },
+          "404": {
+            "description": "User was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/firewalls/status": {
+      "get": {
+        "operationId": "GetFirewallStatus",
+        "summary": "Live firewall status for all or one firewall",
+        "description": "Probes the current management IP now and returns live or down. Use device_name or host_ip for one firewall; omit both for all firewalls.",
+        "parameters": [
+          {
+            "name": "device_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Logical firewall name, for example vmpafw01"
+          },
+          {
+            "name": "host_ip",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Management IP to check live"
+          },
+          {
+            "name": "firewall_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Firewall inventory with live status for the current management IP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "firewall": {
+                      "$ref": "#/components/schemas/Firewall"
+                    },
+                    "firewalls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Firewall"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "GetFirewallStatusPost",
+        "summary": "Live firewall status for all or one firewall",
+        "description": "Same as GET /api/firewalls/status. Returns current live/down, not stored history.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "device_name": {
+                    "type": "string"
+                  },
+                  "host_ip": {
+                    "type": "string"
+                  },
+                  "firewall_id": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Firewall inventory with live status for the current management IP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "firewall": {
+                      "$ref": "#/components/schemas/Firewall"
+                    },
+                    "firewalls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Firewall"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

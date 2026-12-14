@@ -1273,7 +1273,9 @@ def _visualizations_from_evidence(evidence, inventory):
             "enabledMethodCount": methods.get("enabled_method_count") or 0,
             "methodCount": methods.get("method_count") or 0,
             "enabledMethods": [
-                item.get("id") for item in (methods.get("enabled_methods") or []) if item.get("id")
+                (item.get("id") if isinstance(item, dict) else item)
+                for item in (methods.get("enabled_methods") or [])
+                if (item.get("id") if isinstance(item, dict) else item)
             ][:12],
         }
     user_auth = None
@@ -1383,6 +1385,10 @@ def adapt_assessment(payload):
         backend_score = None
     computed = weighted_score(all_pillar_tests)
     inventory = _device_inventory(evidence)
+    try:
+        visualizations = _visualizations_from_evidence(evidence, inventory)
+    except Exception:
+        visualizations = None
     status = str(payload.get("status") or "").strip().lower() or "queued"
     if status not in ("queued", "running", "completed", "failed"):
         status = "failed" if payload.get("error") else "completed"
@@ -1420,7 +1426,7 @@ def adapt_assessment(payload):
         "partial": partial,
         "error": sanitize_text(payload.get("error") or payload.get("message") if status == "failed" else None),
         "deviceInventory": inventory,
-        "visualizations": _visualizations_from_evidence(evidence, inventory),
+        "visualizations": visualizations,
         "priority": priority_remediation(all_pillar_tests),
     }
 

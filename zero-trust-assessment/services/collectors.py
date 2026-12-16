@@ -315,7 +315,7 @@ def risky_users():
     try:
         data, err = gc.graph_try(
             "/identityProtection/riskyUsers",
-            params={"$top": "999"},
+            params={"$top": "500"},
         )
         if err:
             raise err
@@ -337,7 +337,7 @@ def identity_risk_events():
     try:
         data, err = gc.graph_try(
             "/identityProtection/riskDetections",
-            params={"$top": "999"},
+            params={"$top": "500"},
         )
         if err:
             raise err
@@ -665,7 +665,9 @@ def network_security():
             base
             + "/providers/Microsoft.Network/networkWatchers?api-version=2023-09-01"
         )
-        (subnets, nsg_assoc, internet_rules, open_mgmt) = _subnet_scan(vnets, nsgs)
+        (subnets, nsg_assoc, internet_rules, open_mgmt_rules) = _subnet_scan(
+            vnets, nsgs
+        )
         waf = gc.arm_try(
             base
             + "/providers/Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies?api-version=2023-09-01"
@@ -732,10 +734,10 @@ def network_security():
             "waf_associated_count": 0,
             "waf_prevention_count": 0,
             "front_door_profile_count": 0,
-            "internet_allow_rule_count": internet_rules,
-            "internet_allow_rules": _trim(open_mgmt[:20]),
-            "open_management_rule_count": open_mgmt,
-            "open_management_rules": _trim(open_mgmt[:50]),
+            "internet_allow_rule_count": len(internet_rules),
+            "internet_allow_rules": _trim(internet_rules[:20]),
+            "open_management_rule_count": len(open_mgmt_rules),
+            "open_management_rules": _trim(open_mgmt_rules[:50]),
             "route_table_count": len(route_tables),
             "associated_route_table_count": _route_assoc(route_tables),
             "vpn_gateway_count": 0,
@@ -766,8 +768,8 @@ def _subnet_scan(vnets, nsgs):
             nsg_ref = (subnet.get("properties") or {}).get("networkSecurityGroup")
             if nsg_ref:
                 nsg_assoc += 1
-    internet = 0
-    open_mgmt = 0
+    internet_rules = []
+    open_mgmt_rules = []
     for nsg in nsgs:
         for rule in (nsg.get("properties") or {}).get("securityRules") or []:
             props = rule.get("properties") or {}
@@ -777,11 +779,11 @@ def _subnet_scan(vnets, nsgs):
                 continue
             src = str(props.get("sourceAddressPrefix", "")).lower()
             if src in ("*", "internet", "0.0.0.0/0", "any"):
-                internet += 1
+                internet_rules.append(rule)
                 ports = str(props.get("destinationPortRange", ""))
                 if ports in ("22", "3389", "*") or "22" in ports or "3389" in ports:
-                    open_mgmt += 1
-    return subnets, nsg_assoc, internet, open_mgmt
+                    open_mgmt_rules.append(rule)
+    return subnets, nsg_assoc, internet_rules, open_mgmt_rules
 
 
 def _peering_count(vnets):

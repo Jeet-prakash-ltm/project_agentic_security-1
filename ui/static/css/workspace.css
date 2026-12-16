@@ -1167,9 +1167,9 @@
 .ws-msg-text .msg-code {
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
-    background: var(--blue-soft);
-    border: 1px solid rgba(37, 99, 235, 0.22);
-    color: var(--blue);
+    background: #083344;
+    border: 1px solid #155E75;
+    color: #22D3EE;
     padding: 1px 6px;
     border-radius: 5px;
 }
@@ -3811,8 +3811,9 @@ select.ws-ui-input[multiple] {
 }
 
 .audit-wrap .readonly {
-    background: rgba(59, 130, 246, 0.18);
-    color: #93C5FD;
+    background: #083344;
+    border: 1px solid #155E75;
+    color: #22D3EE;
 }
 
 .audit-wrap .risk-critical,
@@ -3873,7 +3874,7 @@ select.ws-ui-input[multiple] {
     line-height: 1.1;
 }
 
-.audit-wrap .audit-metric.is-score .audit-metric-value { color: #38BDF8; }
+.audit-wrap .audit-metric.is-score .audit-metric-value { color: #22D3EE; }
 .audit-wrap .audit-metric.is-risk.risk-critical .audit-metric-value { color: #F87171; }
 .audit-wrap .audit-metric.is-risk.risk-high .audit-metric-value { color: #FB923C; }
 .audit-wrap .audit-metric.is-risk.risk-medium .audit-metric-value { color: #FBBF24; }
@@ -4102,13 +4103,13 @@ select.ws-ui-input[multiple] {
 }
 
 .audit-wrap .audit-fw-chip:hover {
-    border-color: #38BDF8;
+    border-color: #155E75;
 }
 
 .audit-wrap .audit-fw-chip.is-selected {
-    border-color: #38BDF8;
-    box-shadow: 0 0 0 1px #38BDF8 inset;
-    background: rgba(56, 189, 248, 0.12);
+    border-color: #155E75;
+    box-shadow: 0 0 0 1px #22D3EE inset;
+    background: #083344;
 }
 
 .audit-wrap .audit-fw-chip.is-down {

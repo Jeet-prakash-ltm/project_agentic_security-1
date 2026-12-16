@@ -111,12 +111,42 @@
             function positionFlyout() {
                 if (!submenu || !sidebar) return;
                 var g = group.getBoundingClientRect();
-                var s = sidebar.getBoundingClientRect();
-                var cs = window.getComputedStyle(sidebar);
-                var originX = s.left + parseFloat(cs.borderLeftWidth || 0);
-                var originY = s.top + parseFloat(cs.borderTopWidth || 0);
-                submenu.style.top = Math.round(g.top - originY) + "px";
-                submenu.style.left = Math.round(g.right + FLYOUT_GAP - originX) + "px";
+
+                // The flyout is position:fixed. Depending on the browser the
+                // containing block may be the viewport or the sidebar (which
+                // has a backdrop-filter). Measure the real origin by zeroing
+                // the offsets, so the maths stays correct either way.
+                submenu.style.top = "0px";
+                submenu.style.left = "0px";
+                var box = submenu.getBoundingClientRect();
+                var originX = box.left;
+                var originY = box.top;
+
+                var height = submenu.offsetHeight;
+                var width = submenu.offsetWidth;
+                var viewportH = window.innerHeight || document.documentElement.clientHeight;
+                var viewportW = window.innerWidth || document.documentElement.clientWidth;
+
+                var header = document.getElementById("topNavbar");
+                var topLimit = (header ? header.getBoundingClientRect().bottom : 0) + 8;
+
+                // Align the top of the flyout with its icon, but never let it
+                // cover the header or spill past the bottom of the viewport.
+                var desiredTop = Math.max(g.top, topLimit);
+                if (height && desiredTop + height > viewportH - 12) {
+                    desiredTop = viewportH - 12 - height;
+                }
+                desiredTop = Math.max(desiredTop, topLimit);
+
+                var rail = sidebar.getBoundingClientRect();
+                var desiredLeft = Math.max(g.right, rail.right) + FLYOUT_GAP;
+                if (width) {
+                    desiredLeft = Math.min(desiredLeft, viewportW - width - 12);
+                }
+                desiredLeft = Math.max(desiredLeft, 8);
+
+                submenu.style.left = Math.round(desiredLeft - originX) + "px";
+                submenu.style.top = Math.round(desiredTop - originY) + "px";
             }
 
             function closeGroup() {
@@ -132,8 +162,8 @@
                 group.classList.add("is-open");
                 toggle.setAttribute("aria-expanded", "true");
                 if (collapsedRail()) {
-                    positionFlyout();
                     group.classList.add("flyout-open");
+                    positionFlyout();
                 }
             }
 
@@ -147,8 +177,8 @@
             group.addEventListener("mouseenter", function () {
                 if (!collapsedRail()) return;
                 if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-                positionFlyout();
                 group.classList.add("flyout-open");
+                positionFlyout();
             });
 
             group.addEventListener("mouseleave", function () {
@@ -175,6 +205,14 @@
             window.addEventListener("resize", function () {
                 closeGroup();
             });
+
+            // Keep the flyout aligned if the icon rail is scrolled while open.
+            var navMenu = sidebar.querySelector(".nav-menu");
+            if (navMenu) {
+                navMenu.addEventListener("scroll", function () {
+                    if (group.classList.contains("flyout-open")) positionFlyout();
+                }, { passive: true });
+            }
         })(entry.group, entry.toggle);
     });
 

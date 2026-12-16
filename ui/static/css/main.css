@@ -845,16 +845,15 @@ input, select, textarea {
         position: fixed;
         display: none;
         flex-direction: column;
-        gap: 2px;
-        min-width: 196px;
+        gap: 3px;
+        min-width: 200px;
+        max-width: 264px;
         margin: 0;
-        padding: 8px;
-        border: 1px solid var(--glass-border);
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
         border-radius: 14px;
-        background: var(--glass-strong);
-        -webkit-backdrop-filter: blur(30px) saturate(170%);
-        backdrop-filter: blur(30px) saturate(170%);
-        box-shadow: var(--shadow-glass);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.06)), #292929;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         z-index: 80;
     }
 
@@ -869,9 +868,45 @@ input, select, textarea {
         height: 100%;
     }
 
+    /* Floating submenu rows: consistent spacing with coral-red states. */
+    .sidebar:not(.expanded) .nav-submenu .nav-sublink {
+        padding: 9px 11px;
+        border-radius: 9px;
+        gap: 10px;
+        color: var(--text-2);
+        transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .sidebar:not(.expanded) .nav-submenu .nav-sublink:hover {
+        background: rgba(255, 94, 79, 0.10);
+        color: #ffffff;
+    }
+
+    .sidebar:not(.expanded) .nav-submenu .nav-sublink:hover .nav-subdot {
+        background: var(--red-accent);
+        opacity: 0.9;
+    }
+
+    .sidebar:not(.expanded) .nav-submenu .nav-sublink.active {
+        background: rgba(255, 94, 79, 0.18);
+        color: #ffffff;
+        box-shadow: inset 3px 0 0 0 var(--red), inset 0 0 0 1px rgba(255, 94, 79, 0.28);
+    }
+
+    .sidebar:not(.expanded) .nav-submenu .nav-sublink.active .nav-subdot {
+        background: var(--red);
+        opacity: 1;
+    }
+
     .sidebar:not(.expanded) .nav-group.flyout-open .nav-submenu {
         display: flex;
+        animation: nav-flyout-in 0.14s ease-out;
     }
+}
+
+@keyframes nav-flyout-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .content {

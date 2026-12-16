@@ -89,10 +89,11 @@
     // ------------------------------------------------------------
     // Chart constants
     // ------------------------------------------------------------
+    // Distinct series colours; coral-red replaces the previous orange accent.
     var COLOR_INPUT = "#5b8cff";
     var COLOR_OUTPUT = "#22c55e";
-    var COLOR_TOTAL = "#ff8a1f";
-    var COLOR_LATENCY = "#ff8a1f";
+    var COLOR_TOTAL = "#FF5A52";
+    var COLOR_LATENCY = "#FF5A52";
 
     var CW = 760;
     var CH = 230;

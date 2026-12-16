@@ -1,28 +1,32 @@
 /* ============================================================
    AGENT INSIGHTS — unified observability dashboard
-   Dark charcoal surfaces with HeimDRIX orange accents.
+   Dark charcoal surfaces with HeimDRIX coral-red accents.
    Only loaded on the /insights page.
    ============================================================ */
 
 .ai-shell {
-    --ai-surface: #17181d;
-    --ai-surface-raised: #1d1e24;
-    --ai-surface-soft: rgba(255, 255, 255, 0.035);
-    --ai-border: rgba(255, 255, 255, 0.09);
-    --ai-border-strong: rgba(255, 255, 255, 0.16);
+    /* Charcoal surface scale — page < section < card, with inset wells. */
+    --ai-surface: #1b1c22;
+    --ai-surface-raised: #23242b;
+    --ai-surface-soft: rgba(255, 255, 255, 0.04);
+    --ai-surface-inset: #141519;
+    --ai-border: rgba(255, 255, 255, 0.10);
+    --ai-border-strong: rgba(255, 255, 255, 0.18);
     --ai-text: #f3f4f6;
-    --ai-text-2: #c5c9d2;
-    --ai-muted: #949aa5;
-    --ai-accent: #ff8a1f;
-    --ai-accent-soft: rgba(255, 138, 31, 0.14);
-    --ai-accent-line: rgba(255, 138, 31, 0.42);
+    --ai-text-2: #cdd1d9;
+    --ai-muted: #98a0ab;
+    /* HeimDRIX coral-red accent (matches the platform #FF5A52). */
+    --ai-accent: #FF5A52;
+    --ai-accent-soft: rgba(255, 90, 82, 0.14);
+    --ai-accent-line: rgba(255, 90, 82, 0.42);
     --ai-input: #5b8cff;
     --ai-output: #22c55e;
-    --ai-total: #ff8a1f;
-    --ai-latency: #ff8a1f;
+    --ai-total: #FF5A52;
+    --ai-latency: #FF5A52;
     --ai-radius: 16px;
     --ai-radius-sm: 11px;
-    --ai-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+    --ai-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    --ai-card-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -79,13 +83,13 @@
 .ai-refresh-btn {
     gap: 8px;
     border: 0;
-    background: linear-gradient(135deg, #ff8a1f 0%, #ff6a00 100%);
-    color: #16130c;
-    box-shadow: 0 10px 24px rgba(255, 122, 20, 0.28);
+    background: linear-gradient(135deg, var(--ai-accent) 0%, var(--red-accent, #ff7d70) 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(255, 90, 82, 0.30);
 }
 
 .ai-refresh-btn:hover {
-    box-shadow: 0 14px 30px rgba(255, 122, 20, 0.4);
+    box-shadow: 0 14px 30px rgba(255, 90, 82, 0.42);
     transform: translateY(-1px);
 }
 
@@ -115,7 +119,7 @@
     align-items: flex-end;
     gap: 14px 16px;
     padding: 14px 18px;
-    background: rgba(20, 21, 26, 0.86);
+    background: rgba(27, 28, 34, 0.9);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
     backdrop-filter: blur(22px) saturate(160%);
     border: 1px solid var(--ai-border);
@@ -159,7 +163,7 @@
     height: 38px;
     border: 1px solid var(--ai-border);
     border-radius: 10px;
-    background: #14151a;
+    background: var(--ai-surface-inset);
     color: var(--ai-text);
     padding: 0 34px 0 33px;
     font-size: 13px;
@@ -209,7 +213,7 @@
     list-style: none;
     max-height: 260px;
     overflow: auto;
-    background: #1c1d23;
+    background: var(--ai-surface-raised);
     border: 1px solid var(--ai-border-strong);
     border-radius: 12px;
     box-shadow: var(--ai-shadow);
@@ -261,7 +265,7 @@
     padding: 0 32px 0 12px;
     border-radius: 10px;
     border: 1px solid var(--ai-border);
-    background-color: #14151a;
+    background-color: var(--ai-surface-inset);
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23949aa5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
     background-repeat: no-repeat;
     background-position: right 12px center;
@@ -295,7 +299,7 @@
     padding: 7px 9px;
     border-radius: 9px;
     border: 1px solid var(--ai-border);
-    background: #14151a;
+    background: var(--ai-surface-inset);
     color: var(--ai-text);
     font-size: 12px;
     font-family: inherit;
@@ -335,7 +339,7 @@
 ------------------------------------------------------------ */
 
 .ai-card {
-    background: linear-gradient(180deg, #1a1b21 0%, #17181d 100%);
+    background: var(--ai-surface);
     border: 1px solid var(--ai-border);
     border-radius: var(--ai-radius);
     padding: 22px;
@@ -349,7 +353,7 @@
     inset: 0 0 auto 0;
     height: 2px;
     border-radius: var(--ai-radius) var(--ai-radius) 0 0;
-    background: linear-gradient(90deg, var(--ai-accent) 0%, rgba(255, 138, 31, 0) 60%);
+    background: linear-gradient(90deg, var(--ai-accent) 0%, rgba(255, 90, 82, 0) 60%);
     opacity: 0.9;
     pointer-events: none;
 }
@@ -411,16 +415,17 @@
     flex-direction: column;
     gap: 6px;
     padding: 14px 16px;
-    background: var(--ai-surface-soft);
+    background: var(--ai-surface-raised);
     border: 1px solid var(--ai-border);
     border-radius: var(--ai-radius-sm);
     min-width: 0;
+    box-shadow: var(--ai-card-shadow);
     transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .ai-kpi:hover {
     border-color: var(--ai-accent-line);
-    background: rgba(255, 138, 31, 0.05);
+    background: rgba(255, 90, 82, 0.06);
 }
 
 .ai-kpi-label {
@@ -466,9 +471,10 @@
     flex-direction: column;
     min-width: 0;
     padding: 16px 16px 12px;
-    background: #14151a;
+    background: var(--ai-surface-inset);
     border: 1px solid var(--ai-border);
     border-radius: var(--ai-radius-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .ai-chart-head {
@@ -669,7 +675,7 @@
     display: inline-flex;
     gap: 4px;
     padding: 3px;
-    background: #14151a;
+    background: var(--ai-surface-inset);
     border: 1px solid var(--ai-border);
     border-radius: 999px;
 }
@@ -693,7 +699,8 @@
 
 .ai-toggle-btn.is-active {
     background: var(--ai-accent);
-    color: #17130a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 90, 82, 0.32);
 }
 
 .ai-driver-list {
@@ -718,37 +725,43 @@
     padding: 11px 13px;
     border-radius: 12px;
     border: 1px solid var(--ai-border);
-    background: var(--ai-surface-soft);
+    background: var(--ai-surface-raised);
     color: inherit;
     font-family: inherit;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    box-shadow: var(--ai-card-shadow);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ai-driver:hover {
     border-color: var(--ai-accent-line);
-    background: rgba(255, 138, 31, 0.06);
+    background: rgba(255, 90, 82, 0.06);
+    box-shadow: 0 12px 28px rgba(255, 90, 82, 0.16);
     transform: translateY(-1px);
 }
 
 .ai-driver.is-active {
     border-color: var(--ai-accent);
     background: var(--ai-accent-soft);
+    box-shadow: 0 10px 24px rgba(255, 90, 82, 0.18);
 }
 
+/* Mirrors the hexagonal coral agent badge used on the Agents page. */
 .ai-driver-avatar {
     flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 36px;
+    height: 39px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12.5px;
+    font-family: var(--font-display, "Space Grotesk", sans-serif);
+    font-size: 12px;
     font-weight: 800;
-    color: var(--ai-accent);
-    background: var(--ai-accent-soft);
-    border: 1px solid var(--ai-accent-line);
+    letter-spacing: 0.4px;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--ai-accent) 0%, var(--red-accent, #ff7d70) 100%);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    filter: drop-shadow(0 4px 10px rgba(255, 90, 82, 0.30));
 }
 
 .ai-driver-main {
@@ -803,7 +816,7 @@
 .ai-driver-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #ff6a00 0%, #ffb15c 100%);
+    background: linear-gradient(90deg, var(--ai-accent) 0%, var(--red-accent, #ff7d70) 100%);
     transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -870,13 +883,14 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px 15px;
-    background: var(--ai-surface-soft);
+    background: var(--ai-surface-raised);
     border: 1px solid var(--ai-border);
     border-left: 3px solid var(--ai-border);
     border-radius: 12px;
     cursor: pointer;
     min-width: 0;
-    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    box-shadow: var(--ai-card-shadow);
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ai-health-card.is-live {
@@ -890,6 +904,7 @@
 .ai-health-card:hover {
     border-color: var(--ai-accent-line);
     border-left-color: var(--ai-accent);
+    box-shadow: 0 12px 28px rgba(255, 90, 82, 0.16);
     transform: translateY(-1px);
 }
 
@@ -897,6 +912,7 @@
     border-color: var(--ai-accent);
     border-left-color: var(--ai-accent);
     background: var(--ai-accent-soft);
+    box-shadow: 0 10px 24px rgba(255, 90, 82, 0.18);
 }
 
 .ai-health-card:focus-visible {

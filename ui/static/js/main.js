@@ -265,17 +265,14 @@
             var label = link.getAttribute("data-label");
             if (!label) return;
             var rect = link.getBoundingClientRect();
-            var isGroup = link.classList.contains("nav-group-btn");
             tip.textContent = label;
             tip.style.left = Math.round(rect.right + 14) + "px";
-            if (isGroup) {
-                tip.style.top = Math.round(rect.top - 10) + "px";
-                tip.style.transform = "translateY(-100%)";
-            } else {
-                tip.style.top = Math.round(rect.top + rect.height / 2) + "px";
-                tip.style.transform = "translateY(-50%)";
-            }
+            tip.style.top = Math.round(rect.top) + "px";
+            tip.style.transform = "none";
             tip.classList.add("is-visible");
+            // Center the label on the icon row so it reads as belonging to it.
+            var tipHeight = tip.offsetHeight;
+            tip.style.top = Math.round(rect.top + (rect.height - tipHeight) / 2) + "px";
         }
 
         function linkFrom(event) {

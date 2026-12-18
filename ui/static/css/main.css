@@ -24,6 +24,9 @@
     /* ---- Crystal White base ---- */
     --bg: #FAFAFB;
     --bg-deep: #FFFFFF;
+    --sidebar-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
+    --sidebar-border: rgba(255, 255, 255, 0.12);
+    --content-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
 
     /* ---- Surfaces ---- */
     --surface: #FFFFFF;
@@ -399,12 +402,12 @@ input, select, textarea {
     top: calc(var(--top-navbar-height) + 10px);
     bottom: 14px;
     width: var(--sidebar-width);
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--sidebar-surface), rgba(255, 255, 255, 0.16);
     -webkit-backdrop-filter: blur(50px) saturate(185%);
     backdrop-filter: blur(50px) saturate(185%);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--sidebar-border);
     border-radius: 20px;
-    box-shadow: var(--shadow-glass);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32), 0 2px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     display: flex;
     flex-direction: column;
     padding: 14px 8px;
@@ -832,7 +835,8 @@ input, select, textarea {
         position: relative;
     }
 
-    .sidebar:not(.expanded) .nav-group-btn::before {
+    .sidebar:not(.expanded) .nav-group-btn::before,
+    .sidebar:not(.expanded) .nav-link::before {
         display: none;
     }
 
@@ -916,6 +920,7 @@ input, select, textarea {
     flex-direction: column;
     position: relative;
     padding-top: var(--top-navbar-height);
+    background: var(--content-surface);
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 1;
 }

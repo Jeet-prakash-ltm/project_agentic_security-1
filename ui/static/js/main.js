@@ -83,20 +83,45 @@
     // ------------------------------------------------------------
     // SIDEBAR NAV GROUPS — expand/collapse to their sub-pages
     // ------------------------------------------------------------
-    var navGroups = [
-        { group: document.getElementById("navDashboardGroup"), toggle: document.getElementById("navDashboardToggle") },
-        { group: document.getElementById("navWorkspaceGroup"), toggle: document.getElementById("navWorkspaceToggle") },
-        { group: document.getElementById("navAutomationGroup"), toggle: document.getElementById("navAutomationToggle") },
-        { group: document.getElementById("navSettingsGroup"), toggle: document.getElementById("navSettingsToggle") }
-    ];
+    var navGroups = [];
+    var sidebarGroups = sidebar ? sidebar.querySelectorAll(".nav-group") : [];
+    Array.prototype.forEach.call(sidebarGroups, function (group) {
+        var toggle = group.querySelector(".nav-group-btn");
+        if (toggle) navGroups.push({ group: group, toggle: toggle });
+    });
+
+    function closeOtherFlyouts(activeGroup) {
+        for (var i = 0; i < navGroups.length; i++) {
+            var entry = navGroups[i];
+            if (entry.group === activeGroup) continue;
+            if (!entry.group.classList.contains("flyout-open")) continue;
+            entry.group.classList.remove("flyout-open");
+            entry.group.classList.remove("is-open");
+            entry.toggle.setAttribute("aria-expanded", "false");
+        }
+    }
 
     navGroups.forEach(function (entry) {
         if (!entry.group || !entry.toggle) return;
 
         (function (group, toggle) {
             var submenu = group.querySelector(".nav-submenu");
+            if (!submenu) return;
             var closeTimer = null;
             var FLYOUT_GAP = 12;
+            var label = toggle.getAttribute("data-label") || "";
+
+            // The parent label doubles as the flyout header when the rail is
+            // collapsed, so the label stays aligned with its icon and the
+            // child options always render below it.
+            var flyoutHeader = null;
+            if (label) {
+                flyoutHeader = document.createElement("div");
+                flyoutHeader.className = "nav-flyout-header";
+                flyoutHeader.textContent = label;
+                flyoutHeader.setAttribute("aria-hidden", "true");
+                submenu.insertBefore(flyoutHeader, submenu.firstChild);
+            }
 
             function collapsedRail() {
                 return isDesktop() && sidebar && !sidebar.classList.contains("expanded");
@@ -130,9 +155,13 @@
                 var header = document.getElementById("topNavbar");
                 var topLimit = (header ? header.getBoundingClientRect().bottom : 0) + 8;
 
-                // Align the top of the flyout with its icon, but never let it
-                // cover the header or spill past the bottom of the viewport.
-                var desiredTop = Math.max(g.top, topLimit);
+                // Align the flyout header with the icon row so the label reads
+                // as the parent's own tooltip, then let children flow below.
+                var headerHeight = flyoutHeader ? flyoutHeader.offsetHeight : 0;
+                var iconTop = headerHeight
+                    ? g.top + (g.height - headerHeight) / 2
+                    : g.top;
+                var desiredTop = Math.max(iconTop, topLimit);
                 if (height && desiredTop + height > viewportH - 12) {
                     desiredTop = viewportH - 12 - height;
                 }
@@ -162,6 +191,7 @@
                 group.classList.add("is-open");
                 toggle.setAttribute("aria-expanded", "true");
                 if (collapsedRail()) {
+                    closeOtherFlyouts(group);
                     group.classList.add("flyout-open");
                     positionFlyout();
                 }
@@ -177,6 +207,7 @@
             group.addEventListener("mouseenter", function () {
                 if (!collapsedRail()) return;
                 if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+                closeOtherFlyouts(group);
                 group.classList.add("flyout-open");
                 positionFlyout();
             });
@@ -277,6 +308,9 @@
 
         function linkFrom(event) {
             if (!event.target || !event.target.closest) return null;
+            // Group buttons render their label as the flyout header instead
+            // of a separate tooltip, so there is never a duplicate label.
+            if (event.target.closest(".nav-group-btn")) return null;
             var link = event.target.closest(".nav-link[data-label]");
             return link && sidebar.contains(link) ? link : null;
         }

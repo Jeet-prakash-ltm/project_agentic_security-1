@@ -872,6 +872,12 @@ input, select, textarea {
         height: 100%;
     }
 
+    /* Collapsed flyout header: the parent label doubles as the label beside
+       its icon and owns the top band so child options always sit below it. */
+    .sidebar:not(.expanded) .nav-group.flyout-open .nav-submenu .nav-flyout-header {
+        display: flex;
+    }
+
     /* Floating submenu rows: consistent spacing with coral-red states. */
     .sidebar:not(.expanded) .nav-submenu .nav-sublink {
         padding: 9px 11px;
@@ -911,6 +917,40 @@ input, select, textarea {
 @keyframes nav-flyout-in {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+/* Parent label band at the top of the collapsed flyout. Hidden everywhere
+   except the open collapsed flyout so expanded/inline menus stay untouched. */
+.nav-flyout-header {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    margin: -10px -10px 5px;
+    padding: 11px 13px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 13px 13px 0 0;
+    background: rgba(255, 255, 255, 0.03);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.nav-flyout-header::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px rgba(255, 94, 79, 0.55);
+}
+
+.nav-flyout-header + .nav-sublink {
+    margin-top: 0;
 }
 
 .content {
